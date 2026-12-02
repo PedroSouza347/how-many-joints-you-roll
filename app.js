@@ -61,11 +61,19 @@
     const r = $('ring'); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit');
     jump(); say(`<b>Brisinha diz</b>${esc(pick(C.phrases))}`); restartFacts();
   }
-  $('add').onclick = () => { add(); toast('+1 registrado'); };
+  $('add').onclick = async () => {
+    const ts = Date.now(); add(ts); toast('+1 registrado');
+    if (window.Cloud) {
+      const r = await Cloud.onLocalAdd(ts);
+      if (r.ok) toast('+1 registrado · no ranking ✓');
+      else if (!r.skipped) toast('Contou aqui, mas não no ranking: ' + r.msg);
+    }
+  };
   $('undo').onclick = () => {
     if (!state.entries.length) return toast('Nada pra desfazer');
     const s = sorted(); const last = s[s.length - 1];
     state.entries.splice(state.entries.indexOf(last), 1); save(); render(); toast('Último removido');
+    if (window.Cloud) Cloud.onLocalUndo(last);
   };
   $('addPast').onclick = () => {
     const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -181,6 +189,7 @@
     box.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
       const i = state.entries.indexOf(+b.dataset.t); if (i < 0) return;
       state.entries.splice(i, 1); save(); render(); toast('Apagado');
+      if (window.Cloud) Cloud.onLocalUndo(+b.dataset.t);
     });
   }
 
@@ -311,11 +320,15 @@
   };
 
   // ---------- navegação ----------
-  document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
-    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'v-' + b.dataset.v));
+  function showView(name) {
+    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x.dataset.v === name));
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'v-' + name));
     render(); scrollTo(0, 0);
-  });
+    document.dispatchEvent(new CustomEvent('viewchange', { detail: name }));
+  }
+  window.showView = showView;
+  window.appToast = toast;
+  document.querySelectorAll('nav button').forEach((b) => b.onclick = () => showView(b.dataset.v));
 
   function render() { renderStats(); renderCharts(); renderHist(); renderPhases(); }
   render();

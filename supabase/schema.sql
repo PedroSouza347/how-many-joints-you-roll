@@ -60,6 +60,10 @@ begin
     raise exception 'Precisa ter 18 anos ou mais' using errcode = 'P0001';
   end if;
   perform public.check_nickname(nick);
+  -- login é por apelido: o e-mail interno tem que ser o do apelido
+  if lower(new.email) <> replace(lower(nick), '.', '-') || '@quantosbecks.invalid' then
+    raise exception 'Cadastro inválido' using errcode = 'P0001';
+  end if;
   if exists (select 1 from public.profiles where lower(nickname) = lower(nick)) then
     raise exception 'Esse apelido já está em uso' using errcode = 'P0001';
   end if;
@@ -167,7 +171,7 @@ $$;
 grant usage on schema public to anon, authenticated;
 revoke all on public.profiles, public.entries from anon, authenticated;
 grant select on public.profiles to authenticated;
-grant update (nickname, show_in_ranking) on public.profiles to authenticated;
+grant update (show_in_ranking) on public.profiles to authenticated; -- apelido é o login, não muda
 grant select, insert, delete on public.entries to authenticated;
 
 revoke execute on function public.check_nickname(text)    from public, anon, authenticated;

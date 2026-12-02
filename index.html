@@ -100,6 +100,21 @@
     <div class="card"><h2>Histórico</h2><div id="hist"></div></div>
   </section>
 
+  <!-- RANKING -->
+  <section class="view" id="v-rank">
+    <div class="card">
+      <h2>🏆 Ranking</h2>
+      <div class="seg" id="rankTabs">
+        <button class="btn small on" data-p="week">7 dias</button>
+        <button class="btn small" data-p="month">Este mês</button>
+        <button class="btn small" data-p="all">Na vida</button>
+      </div>
+      <div id="rankList"></div>
+      <p class="muted">Contam só os +1 registrados na hora por quem tem conta. Máximo de 1 por minuto.</p>
+    </div>
+    <div class="card" id="acct"></div>
+  </section>
+
   <!-- PASSADO -->
   <section class="view" id="v-past">
     <div class="card">
@@ -186,6 +201,7 @@
 <nav><div class="in">
   <button data-v="home" class="on"><span>🌿</span>Início</button>
   <button data-v="chart"><span>📊</span>Gráficos</button>
+  <button data-v="rank"><span>🏆</span>Ranking</button>
   <button data-v="past"><span>🕰️</span>Passado</button>
   <button data-v="learn"><span>🧠</span>Aprender</button>
   <button data-v="set"><span>⚙️</span>Ajustes</button>
@@ -195,6 +211,9 @@
 
 <script src="content.js"></script>
 <script src="radio.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="cloud.js"></script>
 <script src="app.js"></script>
+<script src="ranking.js"></script>
 </body>
 </html>

@@ -209,3 +209,34 @@ nav button.on span { transform: translateY(-2px) scale(1.12); filter: drop-shado
 .quick span { flex: 1; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
 .quick span b { display: block; font-size: 14.5px; color: var(--green); }
 body.nf { --nf: 64px; }
+
+/* ranking e conta */
+.board { list-style: none; margin: 4px 0 0; padding: 0; }
+.board li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; margin-bottom: 6px; background: var(--card2); font-size: 15px; }
+.board li .pos { width: 34px; text-align: center; font-weight: 900; color: var(--muted); font-size: 14px; }
+.board li.p1 .pos, .board li.p2 .pos, .board li.p3 .pos { font-size: 22px; }
+.board li.p1 { background: linear-gradient(90deg, #ffd60a44, #ffffff10); }
+.board li.p2 { background: linear-gradient(90deg, #cfd8ff33, #ffffff10); }
+.board li.p3 { background: linear-gradient(90deg, #ff8a0033, #ffffff10); }
+.board li .nick { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board li b { font-size: 18px; color: var(--yellow); }
+.board li.me { outline: 2px solid var(--green); box-shadow: 0 0 16px #2bff8855; }
+.board li.me .nick::after { content: " (você)"; color: var(--green); font-weight: 600; font-size: 12px; }
+.me-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #2bff8822, #7b2cff33); margin-bottom: 8px; }
+.me-card .avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: linear-gradient(135deg, var(--green), var(--cyan)); }
+.me-card b { display: block; font-size: 18px; } .me-card span { font-size: 12.5px; color: var(--muted); }
+.switch, .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text); margin: 10px 0; cursor: pointer; }
+.switch input, .check input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--green); margin-top: 1px; }
+.btn.wide { width: 100%; margin-top: 14px; padding: 13px; font-size: 15px; }
+.btn.linkish { background: none; border: none; color: var(--cyan); padding: 8px 0; }
+.btn:disabled { opacity: .6; }
+.nick-status { display: block; font-size: 12.5px; margin-top: 4px; color: var(--muted); min-height: 16px; }
+.nick-status.ok { color: var(--green); } .nick-status.bad { color: #ff8b9c; }
+.warn { font-size: 13px; background: #ff8a0022; border: 1px solid #ff8a0055; border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.mail-box { background: var(--card2); border-radius: 14px; padding: 14px; font-size: 14.5px; line-height: 1.5; margin-bottom: 12px; }
+.form-note { font-size: 14px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--card2); }
+input[type=date] { color-scheme: dark; }
+nav button { font-size: 10px; }
+.pw-box{margin:12px 0}
+.pw-box summary{cursor:pointer;font-weight:700;padding:6px 0}
+.pw-box form{margin-top:8px}
