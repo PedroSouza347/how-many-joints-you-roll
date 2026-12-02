@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1d0740">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="+1 Beck">
+<title>+1 Beck</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../icon-add.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-add-180.png">
+<style>
+  :root { --green: #2bff88; --yellow: #ffd60a; --red: #ff3d5a; --pink: #ff4fd8; --cyan: #24e5ff; --purple: #7b2cff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; color: #fff8e8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(700px 500px at 0% 0%, #7b2cff66, transparent 60%), radial-gradient(700px 500px at 100% 100%, #00d47a55, transparent 60%), linear-gradient(170deg, #1d0740, #0e1340 55%, #03332a); }
+  body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+  .rasta { height: 6px; flex: 0 0 auto; background: linear-gradient(90deg, var(--red) 0 33.3%, var(--yellow) 33.3% 66.6%, var(--green) 66.6%); }
+
+  #tap { flex: 1; border: none; background: none; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 22px; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); padding-top: calc(20px + env(safe-area-inset-top)); }
+  .circle { width: min(68vw, 330px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; position: relative;
+    background: radial-gradient(circle at 35% 28%, #b8ffd6, var(--green) 42%, #00b35e 80%); color: #10301f;
+    box-shadow: 0 0 0 10px #ffffff12, 0 0 60px #2bff8888, 0 0 120px #ff4fd844; transition: transform .1s; }
+  .ring { position: relative; padding: 14px; border-radius: 50%; isolation: isolate; }
+  .ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1;
+    background: conic-gradient(var(--red), var(--yellow), var(--green), var(--cyan), var(--purple), var(--pink), var(--red)); animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .circle b { font-size: min(26vw, 130px); font-weight: 900; line-height: 1; }
+  #tap:active .circle { transform: scale(.94); }
+  .hint { font-size: 18px; font-weight: 800; color: var(--yellow); text-align: center; }
+  .sub { font-size: 14px; color: #cbbbe9; text-align: center; }
+
+  .done .circle { background: radial-gradient(circle at 35% 28%, #fff7c2, var(--yellow) 45%, #ff8a00); animation: pop .5s ease; }
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .burst { position: absolute; inset: 0; border-radius: 50%; border: 6px solid var(--green); opacity: 0; }
+  .done .burst { animation: burst .8s ease-out; }
+  @keyframes burst { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+
+  .bar { flex: 0 0 auto; display: flex; gap: 10px; justify-content: center; padding: 0 16px calc(18px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+  .btn { background: #ffffff1a; color: #fff; border: 1px solid #ffffff33; border-radius: 14px; padding: 12px 18px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; font-family: inherit; }
+  .btn.undo { color: #ffb3c0; }
+  .btn[hidden] { display: none; }
+
+  .install { margin: 0 16px 14px; padding: 14px 16px; border-radius: 18px; background: #ffffff12; border: 1px solid #ffffff2a; font-size: 14px; line-height: 1.45; }
+  .install b.t { display: block; color: var(--yellow); font-size: 15px; margin-bottom: 4px; }
+  .install .btn { display: inline-block; margin-top: 8px; background: linear-gradient(135deg, var(--green), var(--yellow)); color: #1d0740; border: none; }
+  .install[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="rasta"></div>
+
+<button id="tap" aria-label="Registrar um">
+  <div class="ring"><div class="circle"><span class="burst"></span><b id="big">+1</b></div></div>
+  <div class="hint" id="hint">Toque pra registrar</div>
+  <div class="sub" id="sub">Hoje: 0</div>
+</button>
+
+<div class="install" id="install" hidden>
+  <b class="t">📲 Deixe esse botão na tela inicial</b>
+  <span id="howto"></span><br>
+  <button class="btn" id="installBtn" hidden>Instalar botão +1</button>
+</div>
+
+<div class="bar">
+  <button class="btn undo" id="undo" hidden>↩ Desfazer</button>
+  <a class="btn" href="../">Abrir o app</a>
+</div>
+
+<script>
+(() => {
+  const KEY = 'quantos-becks-v1';
+  const $ = (id) => document.getElementById(id);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const auto = standalone || new URLSearchParams(location.search).has('go');
+  let lastAdded = null, hiddenAt = 0;
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
+  const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const past = (s) => (s.phases || []).reduce((t, p) => t + ((+p.years || 0) * 12 + (+p.months || 0)) * (52.1775 / 12) * (+p.perWeek || 0), 0);
+
+  function stats() {
+    const s = load(), e = s.entries || [], d0 = startOfDay();
+    const today = e.filter((t) => t >= d0).length, life = Math.round(e.length + past(s));
+    $('sub').textContent = `Hoje: ${today} · Na vida: ${life.toLocaleString('pt-BR')}`;
+  }
+
+  function register() {
+    const s = load(); s.entries = s.entries || [];
+    const now = Date.now();
+    s.entries.push(now);
+    if (!save(s)) { $('hint').textContent = 'Não deu pra salvar neste navegador'; return; }
+    lastAdded = now;
+    if (navigator.vibrate) navigator.vibrate(40);
+    document.body.classList.remove('done'); void document.body.offsetWidth; document.body.classList.add('done');
+    $('big').textContent = '✓';
+    $('hint').textContent = `+1 registrado às ${new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+    $('undo').hidden = false;
+    stats();
+    clearTimeout(register.t);
+    register.t = setTimeout(() => { $('big').textContent = '+1'; $('hint').textContent = 'Toque de novo pra mais um'; }, 2500);
+  }
+
+  function ready(msg) {
+    document.body.classList.remove('done'); $('big').textContent = '+1';
+    $('hint').textContent = msg || 'Toque pra registrar'; $('undo').hidden = true; lastAdded = null; stats();
+  }
+
+  $('tap').onclick = register;
+  $('undo').onclick = () => {
+    if (!lastAdded) return;
+    const s = load(); const i = (s.entries || []).lastIndexOf(lastAdded);
+    if (i >= 0) { s.entries.splice(i, 1); save(s); }
+    ready('Desfeito. Toque pra registrar');
+  };
+
+  // Ao abrir pelo ícone, já registra (com proteção contra toque duplo).
+  stats();
+  if (auto) {
+    const e = load().entries || [], last = e.length ? Math.max(...e) : 0;
+    if (Date.now() - last < 10000) ready('Acabou de registrar. Toque pra mais um');
+    else register();
+  } else {
+    // Aberto no navegador: mostra como instalar e não conta sozinho.
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    $('install').hidden = false;
+    $('howto').innerHTML = ios
+      ? 'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta ⬆) e depois em <b>Adicionar à Tela de Início</b>. Aí é só tocar no ícone <b>+1 Beck</b> que já registra.'
+      : 'No Chrome, toque no menu <b>⋮</b> e depois em <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>). Aí é só tocar no ícone <b>+1 Beck</b> que já registra.';
+  }
+
+  // Android: botão de instalar direto
+  let deferred = null;
+  addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); deferred = ev; $('installBtn').hidden = false; });
+  $('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('installBtn').hidden = true; };
+  addEventListener('appinstalled', () => { $('install').hidden = true; });
+
+  // Voltou pro app depois de um tempo (o celular só reabriu, não recarregou): deixa pronto pra tocar.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 60000) ready();
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+})();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ App web colorido (funciona offline e pode ser instalado na tela inicial) pra con
 **Acesse:** https://how-many-joints-you-roll.netlify.app
 
 - Botão grande de **+1**, desfazer e registro em outro horário
+- **Botão +1 na tela inicial** (`/add/`): instala um ícone separado no celular; tocou no ícone, registrou
 - Totais de hoje, 7 dias, mês, ano e **na vida**
 - Gráficos por dia, semana, mês, dia da semana e horário, mais o histórico
 - Estimativa do passado por **fases da vida**
