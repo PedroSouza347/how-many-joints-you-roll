@@ -57,7 +57,7 @@ window.Cloud = (() => {
       [/password should be at least (\d+)/i, (x) => `A senha precisa ter pelo menos ${x[1]} caracteres.`],
       [/rate limit|too many/i, 'Muitas tentativas agora. Espere um pouco e tente de novo.'],
       [/unable to validate email|invalid.*email|email.*invalid/i, 'Apelido inválido.'],
-      [/failed to fetch|network/i, 'Sem conexão com a internet.'],
+      [/failed to fetch|load failed|network/i, (x) => `Não conseguiu falar com o servidor do ranking. Confira a internet e tente de novo. (${m})`],
       [/new password should be different/i, 'A nova senha precisa ser diferente da antiga.'],
     ];
     for (const [re, out] of map) { const x = m.match(re); if (x) return typeof out === 'function' ? out(x) : out; }
