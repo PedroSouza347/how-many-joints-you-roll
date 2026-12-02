@@ -89,11 +89,10 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
   const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
-  const past = (s) => (s.phases || []).reduce((t, p) => t + ((+p.years || 0) * 12 + (+p.months || 0)) * (52.1775 / 12) * (+p.perWeek || 0), 0);
 
   function stats() {
     const s = load(), e = s.entries || [], d0 = startOfDay();
-    const today = e.filter((t) => t >= d0).length, life = Math.round(e.length + past(s));
+    const today = e.filter((t) => t >= d0).length, life = e.length;
     $('sub').textContent = `Hoje: ${today} · Na vida: ${life.toLocaleString('pt-BR')}`;
   }
 

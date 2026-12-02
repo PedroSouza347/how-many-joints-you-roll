@@ -95,39 +95,6 @@
     add(t); toast('Registrado');
   };
 
-  // ---------- passado ----------
-  const phaseTotal = (p) => ((+p.years || 0) * 12 + (+p.months || 0)) * (52.1775 / 12) * (+p.perWeek || 0);
-  const pastTotal = () => state.phases.reduce((s, p) => s + phaseTotal(p), 0);
-
-  function renderPhases() {
-    const box = $('phases'); box.innerHTML = '';
-    if (!state.phases.length) box.innerHTML = '<div class="empty">Nenhuma fase ainda.</div>';
-    state.phases.forEach((p, i) => {
-      const el = document.createElement('div'); el.className = 'phase';
-      el.innerHTML = `
-        <div class="top"><input data-k="name" placeholder="Nome da fase (ex: faculdade)" value="${esc(p.name || '')}">
-          <button class="btn small danger" data-del>✕</button></div>
-        <div class="grid2" style="grid-template-columns:1fr 1fr 1fr">
-          <div><label>Anos</label><input type="number" min="0" data-k="years" value="${esc(p.years ?? '')}"></div>
-          <div><label>Meses</label><input type="number" min="0" data-k="months" value="${esc(p.months ?? '')}"></div>
-          <div><label>Por semana</label><input type="number" min="0" step="0.5" data-k="perWeek" value="${esc(p.perWeek ?? '')}"></div>
-        </div>
-        <div class="res">≈ ${fmtNum(phaseTotal(p))} baseados</div>`;
-      el.querySelectorAll('input').forEach((inp) => inp.oninput = () => {
-        p[inp.dataset.k] = inp.value; save();
-        el.querySelector('.res').textContent = `≈ ${fmtNum(phaseTotal(p))} baseados`;
-        $('pastTotal').textContent = fmtNum(pastTotal()); renderStats();
-      });
-      el.querySelector('[data-del]').onclick = () => {
-        if (!confirm('Remover esta fase?')) return;
-        state.phases.splice(i, 1); save(); render();
-      };
-      box.appendChild(el);
-    });
-    $('pastTotal').textContent = fmtNum(pastTotal());
-  }
-  $('addPhase').onclick = () => { state.phases.push({ name: '', years: '', months: '', perWeek: '' }); save(); renderPhases(); };
-
   // ---------- estatísticas ----------
   function renderStats() {
     const e = state.entries, d0 = startOfDay(Date.now()), nd = new Date();
@@ -137,7 +104,7 @@
     $('s-month').textContent = count(new Date(nd.getFullYear(), nd.getMonth(), 1).getTime());
     $('s-year').textContent = count(new Date(nd.getFullYear(), 0, 1).getTime());
     $('s-avg').textContent = (count(d0 - 29 * DAY) / 30).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-    $('s-life').textContent = fmtNum(e.length + pastTotal());
+    $('s-life').textContent = fmtNum(e.length);
     const g = e.length * (+state.cfg.grams || 0);
     $('s-grams').textContent = g.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' g';
     $('s-money').textContent = fmtMoney(g * (+state.cfg.price || 0));
@@ -359,11 +326,11 @@
   document.querySelectorAll('nav button').forEach((b) => b.onclick = () => showView(b.dataset.v));
 
   function render() {
-    renderStats(); renderCharts(); renderHist(); renderPhases();
+    renderStats(); renderCharts(); renderHist();
     renderHooks.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
   }
   window.App = {
-    get state() { return state; }, save, toast, render, esc, fmtNum, fmtMoney, sorted, startOfDay, pastTotal, DAY,
+    get state() { return state; }, save, toast, render, esc, fmtNum, fmtMoney, sorted, startOfDay, DAY,
     onRender: (f) => { renderHooks.push(f); try { f(); } catch (e) { console.error(e); } },
   };
   render();

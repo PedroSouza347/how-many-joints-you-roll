@@ -107,11 +107,10 @@ window.Metas = (() => {
     { id: 'dez', ic: '🔟', name: 'Dezena', desc: '10 registrados' },
     { id: 'cem', ic: '💯', name: 'Centenário', desc: '100 registrados' },
     { id: 'quinhentos', ic: '🚀', name: 'Meio milhar', desc: '500 registrados' },
-    { id: 'lenda', ic: '👑', name: 'Lenda', desc: '1.000 na vida (com a estimativa do passado)' },
+    { id: 'lenda', ic: '👑', name: 'Lenda', desc: '1.000 registrados' },
     { id: 'fiel', ic: '📅', name: 'Registro fiel', desc: 'Registrou em 7 dias diferentes' },
     { id: 'q420', ic: '🕓', name: '4:20 em ponto', desc: 'Um registro às 4:20 ou 16:20' },
     { id: 'coruja', ic: '🦉', name: 'Coruja', desc: 'Registrou entre meia-noite e 5h' },
-    { id: 'historiador', ic: '🕰️', name: 'Historiador', desc: 'Estimou uma fase do passado' },
     { id: 'seda', ic: '🌀', name: 'Mestre da seda', desc: 'Viu o tutorial até o fim' },
     { id: 'erva', ic: '🧠', name: 'Mestre da erva', desc: 'Gabaritou o quiz' },
     { id: 'pausa2', ic: '🧘', name: 'Respiro', desc: 'Pausa de 2 dias' },
@@ -147,11 +146,10 @@ window.Metas = (() => {
     if (n >= 10) award('dez');
     if (n >= 100) award('cem');
     if (n >= 500) award('quinhentos');
-    if (n + A.pastTotal() >= 1000) award('lenda');
+    if (n >= 1000) award('lenda');
     if (new Set(e.map((t) => A.startOfDay(t))).size >= 7) award('fiel');
     if (e.some((t) => { const d = new Date(t); return d.getMinutes() === 20 && (d.getHours() === 4 || d.getHours() === 16); })) award('q420');
     if (e.some((t) => new Date(t).getHours() < 5)) award('coruja');
-    if (st.phases.some((p) => +p.perWeek > 0 && (+p.years > 0 || +p.months > 0))) award('historiador');
     if (st.flags.tutDone) award('seda');
     if ((st.quizBest || 0) >= Math.min(8, (window.CONTENT.quiz || []).length)) award('erva');
     const best = bestBreakMs();
