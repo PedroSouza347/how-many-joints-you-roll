@@ -256,16 +256,27 @@
 
   // ---------- rádio ----------
   const R = window.Radio;
-  R.setVolume(+state.cfg.volume);
-  $('vol').value = state.cfg.volume;
-  $('vol').oninput = (ev) => { state.cfg.volume = +ev.target.value; R.setVolume(state.cfg.volume); save(); };
+  let lastVol = +state.cfg.volume || 0.8;
+  function setVol(v) {
+    v = Math.max(0, Math.min(1, +v)); state.cfg.volume = v; if (v > 0) lastVol = v;
+    R.setVolume(v); save();
+    $('vol').value = v; $('pVolRange').value = v; $('pVolPct').textContent = Math.round(v * 100) + '%';
+    $('pVol').textContent = v === 0 ? '🔇' : v < 0.4 ? '🔈' : v < 0.75 ? '🔉' : '🔊';
+    $('pMute').textContent = v === 0 ? '🔊' : '🔇';
+  }
+  setVol(state.cfg.volume);
+  $('vol').oninput = (ev) => setVol(ev.target.value);
+  $('pVolRange').oninput = (ev) => setVol(ev.target.value);
+  $('pMute').onclick = () => setVol(state.cfg.volume > 0 ? 0 : lastVol);
+  $('pVol').onclick = (ev) => { ev.stopPropagation(); $('volPop').hidden = !$('volPop').hidden; };
+  document.addEventListener('click', (ev) => { if (!$('volPop').hidden && !ev.target.closest('#volPop, #pVol')) $('volPop').hidden = true; });
   $('pPlay').onclick = () => R.toggle();
   $('pNext').onclick = () => R.next();
   R.onChange((st) => {
     $('player').classList.toggle('on', st.playing);
     $('pPlay').textContent = st.playing ? '⏸' : '▶';
     $('pPlay').setAttribute('aria-label', st.playing ? 'Pausar' : 'Tocar');
-    if (st.track) $('trackName').textContent = `${st.track} · ${st.bpm} bpm`;
+    if (st.track) $('trackName').textContent = `${st.track} · ${st.artist}`;
     $('hero').classList.toggle('dancing', st.playing);
     document.documentElement.style.setProperty('--beat', st.playing ? (60 / st.bpm).toFixed(3) + 's' : '1.6s');
   });
