@@ -2,7 +2,7 @@
 
 App web colorido (funciona offline e pode ser instalado na tela inicial) pra contar quantos você já enrolou.
 
-**Acesse:** https://how-many-joints-you-roll.netlify.app
+**Acesse:** https://pedrosouza347.github.io/how-many-joints-you-roll/
 
 - Botão grande de **+1**, desfazer e registro em outro horário
 - **Botão +1 na tela inicial** (`/add/`): instala um ícone separado no celular; tocou no ícone, registrou
