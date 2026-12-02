@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Quantos becks você já enrolou?</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root {
+    --bg: #0f1a14; --card: #17251d; --card2: #1e3026; --line: #2a4034;
+    --text: #e8f3ec; --muted: #8fa89a; --accent: #5fd18b; --accent2: #3aa866;
+    --danger: #e76f6f; --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom)); }
+  main { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 16px; display: flex; align-items: center; gap: 8px; }
+  h2 { font-size: 15px; margin: 0 0 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .view { display: none; } .view.active { display: block; }
+
+  /* botão principal */
+  .big-wrap { display: flex; flex-direction: column; align-items: center; padding: 12px 0 4px; }
+  .big { width: 190px; height: 190px; border-radius: 50%; border: none; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, var(--accent), var(--accent2));
+    color: #06120b; font-size: 54px; font-weight: 800; box-shadow: 0 10px 40px #5fd18b33;
+    transition: transform .08s; user-select: none; }
+  .big:active { transform: scale(.94); }
+  .big small { display: block; font-size: 14px; font-weight: 600; margin-top: -4px; }
+  .today-num { font-size: 15px; margin-top: 14px; color: var(--muted); }
+  .today-num b { color: var(--text); font-size: 22px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 14px; font-size: 14px; cursor: pointer; }
+  .btn:active { opacity: .7; }
+  .btn.primary { background: var(--accent2); border-color: var(--accent2); color: #06120b; font-weight: 700; }
+  .btn.danger { color: var(--danger); }
+  .btn.small { padding: 6px 10px; font-size: 13px; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat { background: var(--card2); border-radius: 12px; padding: 12px; }
+  .stat .n { font-size: 26px; font-weight: 800; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .stat.wide { grid-column: span 2; background: linear-gradient(135deg, #234a33, #1a3326); }
+  .stat.wide .n { font-size: 36px; color: var(--accent); }
+
+  /* gráfico */
+  .chart { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding-top: 18px; }
+  .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar .fill { width: 100%; background: var(--accent2); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
+  .bar .v { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .bar .lbl { font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .seg { display: flex; gap: 6px; margin-bottom: 8px; }
+  .seg button { flex: 1; }
+  .seg button.on { background: var(--accent2); color: #06120b; border-color: var(--accent2); font-weight: 700; }
+
+  /* listas e formulários */
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .list li:last-child { border-bottom: none; }
+  .day-h { font-size: 12px; color: var(--muted); margin: 12px 0 2px; text-transform: capitalize; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px; font-size: 15px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .phase { background: var(--card2); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .phase .top { display: flex; gap: 8px; align-items: center; }
+  .phase .res { font-size: 13px; color: var(--accent); margin-top: 8px; }
+
+  /* navegação */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: #0b130ecc; backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); display: flex; justify-content: center;
+    padding-bottom: env(safe-area-inset-bottom); }
+  nav .in { display: flex; max-width: 520px; width: 100%; }
+  nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 10px 0 12px;
+    font-size: 11px; cursor: pointer; }
+  nav button span { display: block; font-size: 20px; margin-bottom: 2px; }
+  nav button.on { color: var(--accent); }
+
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px);
+    background: var(--card2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 999px;
+    font-size: 14px; opacity: 0; transition: all .2s; pointer-events: none; z-index: 10; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .empty { text-align: center; color: var(--muted); padding: 16px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🌿 Quantos becks você já enrolou?</h1>
+
+  <!-- INÍCIO -->
+  <section class="view active" id="v-home">
+    <div class="card">
+      <div class="big-wrap">
+        <button class="big" id="add" aria-label="Registrar um">+1<small>registrar</small></button>
+        <div class="today-num">Hoje: <b id="today">0</b></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        <button class="btn small" id="undo">↩ Desfazer último</button>
+        <button class="btn small" id="addPast">🕓 Registrar em outro horário</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Números</h2>
+      <div class="stats">
+        <div class="stat wide"><div class="n" id="s-life">0</div><div class="l">Na vida (registrados + estimativa do passado)</div></div>
+        <div class="stat"><div class="n" id="s-week">0</div><div class="l">Últimos 7 dias</div></div>
+        <div class="stat"><div class="n" id="s-month">0</div><div class="l">Este mês</div></div>
+        <div class="stat"><div class="n" id="s-year">0</div><div class="l">Este ano</div></div>
+        <div class="stat"><div class="n" id="s-avg">0</div><div class="l">Média/dia (30 dias)</div></div>
+        <div class="stat"><div class="n" id="s-grams">0 g</div><div class="l">Gramas estimadas (registrados)</div></div>
+        <div class="stat"><div class="n" id="s-money">R$ 0</div><div class="l">Gasto estimado (registrados)</div></div>
+        <div class="stat"><div class="n" id="s-streak">0</div><div class="l">Dias seguidos sem</div></div>
+        <div class="stat"><div class="n" id="s-last">—</div><div class="l">Último registro</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRÁFICO -->
+  <section class="view" id="v-chart">
+    <div class="card">
+      <h2>Gráfico</h2>
+      <div class="seg">
+        <button class="btn small on" data-range="days">14 dias</button>
+        <button class="btn small" data-range="weeks">12 semanas</button>
+        <button class="btn small" data-range="months">12 meses</button>
+      </div>
+      <div class="chart" id="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Por dia da semana</h2>
+      <div class="chart" id="chartDow" style="height:110px"></div>
+    </div>
+    <div class="card">
+      <h2>Por horário</h2>
+      <div class="chart" id="chartHour" style="height:110px"></div>
+    </div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="view" id="v-hist">
+    <div class="card">
+      <h2>Histórico</h2>
+      <div id="hist"></div>
+    </div>
+  </section>
+
+  <!-- PASSADO -->
+  <section class="view" id="v-past">
+    <div class="card">
+      <h2>Estimar o passado</h2>
+      <p class="muted" style="margin-top:0">Divida sua vida em fases (escola, faculdade, cada emprego, cada cidade...) e diga a média de cada uma. O total soma no "Na vida".</p>
+      <div id="phases"></div>
+      <button class="btn" id="addPhase">+ Adicionar fase</button>
+      <div class="stat wide" style="margin-top:14px"><div class="n" id="pastTotal">0</div><div class="l">Estimativa do passado</div></div>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="view" id="v-set">
+    <div class="card">
+      <h2>Ajustes</h2>
+      <div class="grid2">
+        <div><label>Gramas por baseado</label><input type="number" step="0.05" min="0" id="cfgGrams"></div>
+        <div><label>Preço por grama (R$)</label><input type="number" step="0.5" min="0" id="cfgPrice"></div>
+      </div>
+      <p class="muted">Usado só pra estimar gramas e gasto dos registros.</p>
+    </div>
+    <div class="card">
+      <h2>Backup</h2>
+      <p class="muted" style="margin-top:0">Os dados ficam só neste aparelho/navegador. Exporte de vez em quando pra não perder.</p>
+      <div class="row">
+        <button class="btn" id="exp">⬇ Exportar</button>
+        <button class="btn" id="impBtn">⬆ Importar</button>
+        <input type="file" id="imp" accept="application/json" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Zona de perigo</h2>
+      <button class="btn danger" id="wipe">Apagar tudo</button>
+    </div>
+    <p class="muted" style="text-align:center">Dica: no celular, use "Adicionar à tela inicial" pra abrir como app.</p>
+  </section>
+</main>
+
+<nav><div class="in">
+  <button data-v="home" class="on"><span>➕</span>Início</button>
+  <button data-v="chart"><span>📊</span>Gráfico</button>
+  <button data-v="hist"><span>📜</span>Histórico</button>
+  <button data-v="past"><span>🕰️</span>Passado</button>
+  <button data-v="set"><span>⚙️</span>Ajustes</button>
+</div></nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const KEY = 'quantos-becks-v1';
+  const DAY = 86400000;
+  const $ = (id) => document.getElementById(id);
+
+  const defaults = { entries: [], phases: [], cfg: { grams: 0.4, price: 15 } };
+  let state;
+  try { state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY)) || {}); }
+  catch { state = structuredClone(defaults); }
+  state.cfg = Object.assign({}, defaults.cfg, state.cfg);
+
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('Não foi possível salvar neste navegador'); } };
+  const sorted = () => state.entries.slice().sort((a, b) => a - b);
+
+  const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  const fmtNum = (n) => Math.round(n).toLocaleString('pt-BR');
+  const fmtMoney = (n) => 'R$ ' + n.toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+  const fmtTime = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  // ---------- registro ----------
+  function add(ts = Date.now()) {
+    state.entries.push(ts); save(); render();
+    if (navigator.vibrate) navigator.vibrate(30);
+  }
+  $('add').onclick = () => { add(); toast('+1 registrado'); };
+  $('undo').onclick = () => {
+    if (!state.entries.length) return toast('Nada pra desfazer');
+    const s = sorted(); const last = s[s.length - 1];
+    state.entries.splice(state.entries.indexOf(last), 1); save(); render(); toast('Último removido');
+  };
+  $('addPast').onclick = () => {
+    const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    const v = prompt('Data e hora (AAAA-MM-DD HH:MM):', now.toISOString().slice(0, 16).replace('T', ' '));
+    if (!v) return;
+    const t = new Date(v.trim().replace(' ', 'T')).getTime();
+    if (isNaN(t)) return toast('Data inválida');
+    add(t); toast('Registrado');
+  };
+
+  // ---------- passado ----------
+  function phaseTotal(p) {
+    const months = (+p.years || 0) * 12 + (+p.months || 0);
+    const perWeek = +p.perWeek || 0;
+    return months * (52.1775 / 12) * perWeek;
+  }
+  const pastTotal = () => state.phases.reduce((s, p) => s + phaseTotal(p), 0);
+
+  function renderPhases() {
+    const box = $('phases'); box.innerHTML = '';
+    if (!state.phases.length) box.innerHTML = '<div class="empty">Nenhuma fase ainda.</div>';
+    state.phases.forEach((p, i) => {
+      const el = document.createElement('div'); el.className = 'phase';
+      el.innerHTML = `
+        <div class="top"><input data-k="name" placeholder="Nome da fase (ex: faculdade)" value="${esc(p.name || '')}">
+          <button class="btn small danger" data-del>✕</button></div>
+        <div class="grid2" style="grid-template-columns:1fr 1fr 1fr">
+          <div><label>Anos</label><input type="number" min="0" data-k="years" value="${p.years ?? ''}"></div>
+          <div><label>Meses</label><input type="number" min="0" data-k="months" value="${p.months ?? ''}"></div>
+          <div><label>Por semana</label><input type="number" min="0" step="0.5" data-k="perWeek" value="${p.perWeek ?? ''}"></div>
+        </div>
+        <div class="res">≈ ${fmtNum(phaseTotal(p))} baseados</div>`;
+      el.querySelectorAll('input').forEach((inp) => inp.oninput = () => {
+        p[inp.dataset.k] = inp.value;
+        save(); el.querySelector('.res').textContent = `≈ ${fmtNum(phaseTotal(p))} baseados`;
+        $('pastTotal').textContent = fmtNum(pastTotal()); renderStats();
+      });
+      el.querySelector('[data-del]').onclick = () => {
+        if (!confirm('Remover esta fase?')) return;
+        state.phases.splice(i, 1); save(); render();
+      };
+      box.appendChild(el);
+    });
+    $('pastTotal').textContent = fmtNum(pastTotal());
+  }
+  $('addPhase').onclick = () => { state.phases.push({ name: '', years: '', months: '', perWeek: '' }); save(); renderPhases(); };
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- estatísticas ----------
+  function renderStats() {
+    const e = state.entries, now = Date.now(), d0 = startOfDay(now);
+    const nd = new Date();
+    const mStart = new Date(nd.getFullYear(), nd.getMonth(), 1).getTime();
+    const yStart = new Date(nd.getFullYear(), 0, 1).getTime();
+    const count = (from) => e.filter((t) => t >= from).length;
+
+    $('today').textContent = count(d0);
+    $('s-week').textContent = count(d0 - 6 * DAY);
+    $('s-month').textContent = count(mStart);
+    $('s-year').textContent = count(yStart);
+    $('s-avg').textContent = (count(d0 - 29 * DAY) / 30).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    $('s-life').textContent = fmtNum(e.length + pastTotal());
+    const g = e.length * (+state.cfg.grams || 0);
+    $('s-grams').textContent = g.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' g';
+    $('s-money').textContent = fmtMoney(g * (+state.cfg.price || 0));
+
+    const s = sorted();
+    if (s.length) {
+      const last = s[s.length - 1];
+      const days = Math.round((d0 - startOfDay(last)) / DAY);
+      $('s-streak').textContent = Math.max(0, days - 1);
+      $('s-last').textContent = days === 0 ? 'hoje ' + fmtTime(last) : days === 1 ? 'ontem' : `há ${days} dias`;
+    } else { $('s-streak').textContent = '—'; $('s-last').textContent = '—'; }
+  }
+
+  // ---------- gráficos ----------
+  let range = 'days';
+  document.querySelectorAll('[data-range]').forEach((b) => b.onclick = () => {
+    range = b.dataset.range;
+    document.querySelectorAll('[data-range]').forEach((x) => x.classList.toggle('on', x === b));
+    renderCharts();
+  });
+
+  function bars(el, items) {
+    const max = Math.max(1, ...items.map((i) => i.v));
+    el.innerHTML = items.map((i) => `
+      <div class="bar" title="${i.l}: ${i.v}">
+        <div class="v">${i.v || ''}</div>
+        <div class="fill" style="height:${(i.v / max) * 100}%"></div>
+        <div class="lbl">${i.l}</div>
+      </div>`).join('');
+  }
+
+  function renderCharts() {
+    const e = state.entries, items = [];
+    const nd = new Date();
+    if (range === 'days') {
+      const d0 = startOfDay(Date.now());
+      for (let i = 13; i >= 0; i--) {
+        const a = d0 - i * DAY, b = a + DAY, d = new Date(a);
+        items.push({ l: d.getDate() + '', v: e.filter((t) => t >= a && t < b).length });
+      }
+    } else if (range === 'weeks') {
+      const d = new Date(startOfDay(Date.now())); const dow = (d.getDay() + 6) % 7; // segunda
+      const w0 = d.getTime() - dow * DAY;
+      for (let i = 11; i >= 0; i--) {
+        const a = w0 - i * 7 * DAY, b = a + 7 * DAY, da = new Date(a);
+        items.push({ l: `${da.getDate()}/${da.getMonth() + 1}`, v: e.filter((t) => t >= a && t < b).length });
+      }
+    } else {
+      for (let i = 11; i >= 0; i--) {
+        const a = new Date(nd.getFullYear(), nd.getMonth() - i, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 1);
+        items.push({ l: a.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''), v: e.filter((t) => t >= a && t < b).length });
+      }
+    }
+    bars($('chart'), items);
+
+    const dowNames = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+    const dow = Array(7).fill(0); e.forEach((t) => dow[(new Date(t).getDay() + 6) % 7]++);
+    bars($('chartDow'), dow.map((v, i) => ({ l: dowNames[i], v })));
+
+    const hr = Array(8).fill(0); e.forEach((t) => hr[Math.floor(new Date(t).getHours() / 3)]++);
+    bars($('chartHour'), hr.map((v, i) => ({ l: `${i * 3}h`, v })));
+  }
+
+  // ---------- histórico ----------
+  function renderHist() {
+    const s = sorted().reverse(); const box = $('hist');
+    if (!s.length) { box.innerHTML = '<div class="empty">Nenhum registro ainda.</div>'; return; }
+    let html = '', cur = '';
+    s.slice(0, 300).forEach((t) => {
+      const day = new Date(t).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+      if (day !== cur) { if (cur) html += '</ul>'; html += `<div class="day-h">${day}</div><ul class="list">`; cur = day; }
+      html += `<li><span>🌿 ${fmtTime(t)}</span><button class="btn small danger" data-t="${t}">apagar</button></li>`;
+    });
+    html += '</ul>';
+    if (s.length > 300) html += `<p class="muted">Mostrando os 300 mais recentes de ${s.length}.</p>`;
+    box.innerHTML = html;
+    box.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
+      const i = state.entries.indexOf(+b.dataset.t); if (i < 0) return;
+      state.entries.splice(i, 1); save(); render(); toast('Apagado');
+    });
+  }
+
+  // ---------- ajustes ----------
+  $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price;
+  $('cfgGrams').oninput = (ev) => { state.cfg.grams = ev.target.value; save(); renderStats(); };
+  $('cfgPrice').oninput = (ev) => { state.cfg.price = ev.target.value; save(); renderStats(); };
+
+  $('exp').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `quantos-becks-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('impBtn').onclick = () => $('imp').click();
+  $('imp').onchange = async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!Array.isArray(data.entries)) throw 0;
+      if (!confirm(`Importar ${data.entries.length} registros? Isso substitui os dados atuais.`)) return;
+      state = Object.assign({}, defaults, data); state.cfg = Object.assign({}, defaults.cfg, data.cfg);
+      save(); $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price; render(); toast('Importado');
+    } catch { toast('Arquivo inválido'); }
+    ev.target.value = '';
+  };
+  $('wipe').onclick = () => {
+    if (!confirm('Apagar TODOS os registros e fases? Não dá pra desfazer.')) return;
+    state = structuredClone(defaults); save();
+    $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price; render(); toast('Tudo apagado');
+  };
+
+  // ---------- navegação ----------
+  document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'v-' + b.dataset.v));
+    render(); scrollTo(0, 0);
+  });
+
+  function render() { renderStats(); renderCharts(); renderHist(); renderPhases(); }
+  render();
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
