@@ -1,5 +1,6 @@
 (() => {
   const KEY = 'quantos-becks-v1';
+  if (location.hostname.endsWith('netlify.app')) document.body.classList.add('nf');
   const DAY = 86400000;
   const C = window.CONTENT;
   const $ = (id) => document.getElementById(id);

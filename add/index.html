@@ -49,6 +49,7 @@
   .install b.t { display: block; color: var(--yellow); font-size: 15px; margin-bottom: 4px; }
   .install .btn { display: inline-block; margin-top: 8px; background: linear-gradient(135deg, var(--green), var(--yellow)); color: #1d0740; border: none; }
   .install[hidden] { display: none; }
+  body.nf .bar { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -74,6 +75,7 @@
 <script>
 (() => {
   const KEY = 'quantos-becks-v1';
+  if (location.hostname.endsWith('netlify.app')) document.body.classList.add('nf');
   const $ = (id) => document.getElementById(id);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const auto = standalone || new URLSearchParams(location.search).has('go');
