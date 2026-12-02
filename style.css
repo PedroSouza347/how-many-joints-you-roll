@@ -240,3 +240,75 @@ nav button { font-size: 10px; }
 .pw-box{margin:12px 0}
 .pw-box summary{cursor:pointer;font-weight:700;padding:6px 0}
 .pw-box form{margin-top:8px}
+
+/* ---------- tutorial animado ---------- */
+.tut .scene { background: radial-gradient(circle at 50% 40%, #ffffff14, transparent 70%); border-radius: 16px; margin: 8px auto 10px; max-width: 360px; }
+.sc { width: 100%; height: auto; display: block; }
+.sc [class] { transform-box: fill-box; transform-origin: center; }
+.sc .pop { animation: scPop 4.2s ease-out infinite both; }
+@keyframes scPop { 0% { transform: scale(0); opacity: 0 } 10% { transform: scale(1.15); opacity: 1 } 16%, 88% { transform: scale(1); opacity: 1 } 100% { transform: scale(1); opacity: 0 } }
+.sc .spin { transform-box: view-box; transform-origin: 120px 62px; animation: scSpin .9s ease-in-out infinite alternate; }
+@keyframes scSpin { from { transform: rotate(-40deg) } to { transform: rotate(40deg) } }
+.sc .fall { animation: scFall 1.5s ease-in infinite both; }
+@keyframes scFall { 0% { transform: translateY(-26px); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(18px); opacity: 0 } }
+.sc .draw { stroke-dasharray: 260; animation: scDraw 4s ease-in-out infinite both; }
+@keyframes scDraw { 0% { stroke-dashoffset: 260 } 45%, 100% { stroke-dashoffset: 0 } }
+.sc .arrow, .sc .late { animation: scLate 4s ease-out infinite both; }
+@keyframes scLate { 0%, 45% { opacity: 0; transform: scale(.6) } 58%, 92% { opacity: 1; transform: scale(1) } 100% { opacity: 0 } }
+.sc .seed { animation: scSeed 4s ease-out infinite both; }
+@keyframes scSeed { 0% { transform: translateY(-40px); opacity: 0 } 12%, 85% { transform: translateY(0); opacity: 1 } 100% { opacity: 0 } }
+.sc .squish { animation: scSquish .7s ease-in-out infinite alternate; }
+@keyframes scSquish { from { transform: scaleY(1) } to { transform: scaleY(.82) } }
+.sc .thumb { animation: scThumb .7s ease-in-out infinite alternate; }
+@keyframes scThumb { from { transform: translate(-4px, 0) } to { transform: translate(4px, 9px) } }
+.sc .lick { animation: scLick 3.2s linear infinite; }
+@keyframes scLick { 0% { transform: translateX(0) } 75% { transform: translateX(158px) } 76%, 100% { transform: translateX(158px); opacity: 0 } }
+.sc .wet { stroke-dasharray: 160; animation: scWet 3.2s linear infinite; }
+@keyframes scWet { 0% { stroke-dashoffset: 160 } 75%, 100% { stroke-dashoffset: 0 } }
+.sc .twist { transform-box: view-box; transform-origin: 196px 76px; animation: scTwist .5s ease-in-out infinite alternate; }
+@keyframes scTwist { from { transform: rotate(-14deg) } to { transform: rotate(14deg) } }
+.sc .spark { animation: scSpark 1.6s ease-in-out infinite both; }
+@keyframes scSpark { 0%, 100% { transform: scale(.3); opacity: 0 } 50% { transform: scale(1.2); opacity: 1 } }
+.tut .tbar { height: 4px; background: #ffffff18; border-radius: 9px; overflow: hidden; margin: -4px auto 12px; max-width: 360px; }
+.tut .tbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), var(--yellow)); }
+.tut .tbar i.go { animation: tbar 6s linear forwards; }
+@keyframes tbar { to { width: 100% } }
+.tut .vids { display: inline-block; margin-top: 12px; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .sc * { animation: none !important; } }
+
+/* ---------- metas ---------- */
+.break-chip { margin-top: 10px; text-align: center; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #2bff8822; border: 1px solid #2bff8855; color: var(--green); display: inline-block; }
+.break-chip[hidden] { display: none; }
+.big-wrap .break-chip { align-self: center; }
+.break-big { font-size: 40px; font-weight: 900; text-align: center; color: var(--green); text-shadow: 0 0 24px #2bff8855; margin-top: 4px; }
+.goalbar { height: 14px; background: #ffffff18; border-radius: 99px; overflow: hidden; margin: 12px 0 6px; }
+.goalbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width .4s; }
+.goalbar.warn i { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+.goalbar.bad i { background: linear-gradient(90deg, var(--orange), var(--red)); }
+.goalbar.ok i { background: linear-gradient(90deg, var(--cyan), var(--green)); }
+.goal-nums { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; }
+.goal-nums b { font-size: 28px; color: var(--yellow); }
+.goal-nums span { color: var(--muted); }
+.share-prev { width: 100%; max-width: 260px; display: block; margin: 0 auto 6px; border-radius: 16px; box-shadow: 0 10px 30px #0008; }
+.bdg-count { font-size: 14px; color: var(--muted); font-weight: 700; margin-left: 6px; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.bdg { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px; text-align: center; opacity: .5; }
+.bdg.got { opacity: 1; background: linear-gradient(160deg, #ffd60a22, #ff4fd822); border-color: #ffd60a66; }
+.bdg .ic { font-size: 28px; line-height: 1.2; }
+.bdg b { display: block; font-size: 12px; margin-top: 2px; }
+.bdg span { display: block; font-size: 10px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+.bdg small { display: block; font-size: 10px; color: var(--yellow); margin-top: 3px; }
+
+/* ---------- grupos ---------- */
+.scope { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 2px; }
+.scope[hidden] { display: none; }
+.scope button { flex: 0 0 auto; white-space: nowrap; }
+.scope button.on { background: linear-gradient(135deg, var(--yellow), var(--orange)); color: #2a1500; border-color: transparent; font-weight: 800; }
+.grp { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+.grp .gi { flex: 1; min-width: 0; }
+.grp .gi b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grp .gi span { font-size: 12px; color: var(--muted); }
+.grp code { font-size: 15px; font-weight: 900; color: var(--yellow); letter-spacing: .12em; }
+.inline-form { display: flex; gap: 8px; margin-top: 6px; }
+.inline-form input { flex: 1; min-width: 0; }
+.inline-form .btn { flex: 0 0 auto; }

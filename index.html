@@ -60,6 +60,7 @@
       <div class="big-wrap">
         <div class="ring" id="ring"><button class="big" id="add" aria-label="Registrar um">+1<small>REGISTRAR</small></button></div>
         <div class="today-num">Hoje: <b id="today">0</b></div>
+        <div class="break-chip" id="homeBreak" hidden></div>
       </div>
       <div class="row" style="justify-content:center;margin-top:12px">
         <button class="btn small" id="undo">↩ Desfazer último</button>
@@ -104,6 +105,7 @@
   <section class="view" id="v-rank">
     <div class="card">
       <h2>🏆 Ranking</h2>
+      <div class="scope" id="rankScope" hidden></div>
       <div class="seg" id="rankTabs">
         <button class="btn small on" data-p="week">7 dias</button>
         <button class="btn small" data-p="month">Este mês</button>
@@ -113,12 +115,31 @@
       <p class="muted">Contam só os +1 registrados na hora por quem tem conta. Máximo de 1 por minuto.</p>
     </div>
     <div class="card" id="acct"></div>
+    <div class="card" id="groups"></div>
   </section>
 
-  <!-- PASSADO -->
+  <!-- METAS -->
   <section class="view" id="v-past">
+    <div class="card" id="breakCard"></div>
     <div class="card">
-      <h2>Estimar o passado</h2>
+      <h2>💰 Meta de gastos do mês</h2>
+      <label for="goalInput">Limite por mês (R$)</label>
+      <input type="number" min="0" step="10" id="goalInput" placeholder="ex: 150" inputmode="numeric">
+      <div id="goalInfo"></div>
+    </div>
+    <div class="card">
+      <h2>📸 Resumo da semana</h2>
+      <p class="muted" style="margin-top:0">Uma imagem no tamanho dos stories pra postar e chamar a galera.</p>
+      <canvas id="shareCanvas" class="share-prev" width="1080" height="1920"></canvas>
+      <label class="check"><input type="checkbox" id="shareMoney" checked><span>Mostrar o gasto na imagem</span></label>
+      <div class="row"><button class="btn primary" id="shareBtn">📤 Compartilhar</button><button class="btn" id="shareDl">⬇ Baixar imagem</button></div>
+    </div>
+    <div class="card">
+      <h2>🏅 Conquistas <span class="bdg-count" id="badgeCount"></span></h2>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="card">
+      <h2>🕰️ Estimar o passado</h2>
       <p class="muted" style="margin-top:0">Divida sua vida em fases (escola, faculdade, cada emprego, cada cidade...) e diga a média de cada uma. O total soma no "Na vida".</p>
       <div id="phases"></div>
       <button class="btn" id="addPhase">+ Adicionar fase</button>
@@ -202,7 +223,7 @@
   <button data-v="home" class="on"><span>🌿</span>Início</button>
   <button data-v="chart"><span>📊</span>Gráficos</button>
   <button data-v="rank"><span>🏆</span>Ranking</button>
-  <button data-v="past"><span>🕰️</span>Passado</button>
+  <button data-v="past"><span>🎯</span>Metas</button>
   <button data-v="learn"><span>🧠</span>Aprender</button>
   <button data-v="set"><span>⚙️</span>Ajustes</button>
 </div></nav>
@@ -210,10 +231,12 @@
 <div class="toast" id="toast"></div>
 
 <script src="content.js"></script>
+<script src="tutorial.js"></script>
 <script src="radio.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="cloud.js"></script>
 <script src="app.js"></script>
+<script src="metas.js"></script>
 <script src="ranking.js"></script>
 </body>
 </html>

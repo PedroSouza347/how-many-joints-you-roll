@@ -7,11 +7,20 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  const defaults = { entries: [], phases: [], cfg: { grams: 0.4, price: 15, volume: 0.8 }, quizBest: 0 };
+  // sempre um objeto novo (nada compartilhado entre o estado e os valores padrão)
+  const fresh = () => ({ entries: [], phases: [], cfg: { grams: 0.4, price: 15, volume: 0.8, goal: 0, goalSince: 0 }, quizBest: 0,
+    badges: {}, tbreak: null, breaks: [], flags: {} });
+  const load = (data) => {
+    const d = fresh(), st = Object.assign(d, data || {});
+    st.cfg = Object.assign(fresh().cfg, (data && data.cfg) || {});
+    for (const k of ['badges', 'flags']) if (!st[k] || typeof st[k] !== 'object') st[k] = {};
+    for (const k of ['entries', 'phases', 'breaks']) if (!Array.isArray(st[k])) st[k] = [];
+    return st;
+  };
   let state;
-  try { state = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY)) || {}); }
-  catch { state = structuredClone(defaults); }
-  state.cfg = Object.assign({}, defaults.cfg, state.cfg);
+  try { state = load(JSON.parse(localStorage.getItem(KEY))); }
+  catch { state = load(null); }
+  const renderHooks = [];
 
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -62,6 +71,7 @@
     jump(); say(`<b>Brisinha diz</b>${esc(pick(C.phrases))}`); restartFacts();
   }
   $('add').onclick = async () => {
+    if (window.Metas && !Metas.okToAdd()) return;
     const ts = Date.now(); add(ts); toast('+1 registrado');
     if (window.Cloud) {
       const r = await Cloud.onLocalAdd(ts);
@@ -81,6 +91,7 @@
     if (!v) return;
     const t = new Date(v.trim().replace(' ', 'T')).getTime();
     if (isNaN(t)) return toast('Data inválida');
+    if (window.Metas && t >= Date.now() - 60000 && !Metas.okToAdd()) return;
     add(t); toast('Registrado');
   };
 
@@ -246,21 +257,38 @@
   }
   startQuiz();
 
-  // tutorial
-  let tutI = 0;
+  // tutorial animado
+  let tutI = 0, tutAuto = null;
+  const TUT_MS = 6000;
+  function tutDone() { if (!state.flags.tutDone) { state.flags.tutDone = true; save(); window.Metas && Metas.check(); } }
+  function stopAuto() { clearTimeout(tutAuto); tutAuto = null; }
   function renderTut() {
-    const s = C.steps[tutI], n = C.steps.length;
+    const s = C.steps[tutI], n = C.steps.length, scene = (window.TUT_SCENES || [])[tutI];
+    if (tutI === n - 1) tutDone();
     $('tut').innerHTML = `
       <div class="num">Passo ${tutI + 1} de ${n}</div>
-      <div class="em">${s.emoji}</div>
-      <h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
-      <div class="dots">${C.steps.map((_, i) => `<i class="${i === tutI ? 'on' : ''}"></i>`).join('')}</div>
+      ${scene ? `<div class="scene">${scene}</div>` : `<div class="em">${s.emoji}</div>`}
+      ${tutAuto ? '<div class="tbar"><i class="go"></i></div>' : ''}
+      <h3>${s.emoji} ${esc(s.title)}</h3><p>${esc(s.text)}</p>
+      <div class="dots">${C.steps.map((_, i) => `<i class="${i === tutI ? 'on' : ''}" data-i="${i}"></i>`).join('')}</div>
       <div class="row">
         <button class="btn" id="tPrev" ${tutI === 0 ? 'disabled style="opacity:.4"' : ''}>← Voltar</button>
+        <button class="btn ${tutAuto ? '' : 'primary'}" id="tPlay">${tutAuto ? '⏸ Pausar' : '▶ Assistir'}</button>
         <button class="btn primary" id="tNext">${tutI < n - 1 ? 'Próximo →' : 'Recomeçar ↺'}</button>
-      </div>`;
-    $('tPrev').onclick = () => { if (tutI > 0) { tutI--; renderTut(); } };
-    $('tNext').onclick = () => { tutI = tutI < n - 1 ? tutI + 1 : 0; renderTut(); };
+      </div>
+      <a class="btn small vids" href="https://www.youtube.com/results?search_query=como+bolar+um+baseado+passo+a+passo" target="_blank" rel="noopener">🎬 Ver vídeos no YouTube</a>`;
+    $('tPrev').onclick = () => { stopAuto(); if (tutI > 0) { tutI--; renderTut(); } };
+    $('tNext').onclick = () => { stopAuto(); tutI = tutI < n - 1 ? tutI + 1 : 0; renderTut(); };
+    $('tPlay').onclick = () => {
+      if (tutAuto) { stopAuto(); renderTut(); return; }
+      if (tutI === n - 1) tutI = 0;
+      tutAuto = true; renderTut();
+    };
+    $('tut').querySelectorAll('.dots i').forEach((d) => d.onclick = () => { stopAuto(); tutI = +d.dataset.i; renderTut(); });
+    if (tutAuto) {
+      clearTimeout(tutAuto);
+      tutAuto = setTimeout(() => { if (tutI < n - 1) { tutI++; renderTut(); } else { stopAuto(); renderTut(); } }, TUT_MS);
+    }
   }
   renderTut();
 
@@ -308,14 +336,14 @@
       const data = JSON.parse(await f.text());
       if (!Array.isArray(data.entries)) throw 0;
       if (!confirm(`Importar ${data.entries.length} registros? Isso substitui os dados atuais.`)) return;
-      state = Object.assign({}, defaults, data); state.cfg = Object.assign({}, defaults.cfg, data.cfg);
+      state = load(data);
       save(); $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price; render(); toast('Importado');
     } catch { toast('Arquivo inválido'); }
     ev.target.value = '';
   };
   $('wipe').onclick = () => {
     if (!confirm('Apagar TODOS os registros e fases? Não dá pra desfazer.')) return;
-    state = structuredClone(defaults); save();
+    state = load(null); save();
     $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price; render(); toast('Tudo apagado');
   };
 
@@ -330,7 +358,14 @@
   window.appToast = toast;
   document.querySelectorAll('nav button').forEach((b) => b.onclick = () => showView(b.dataset.v));
 
-  function render() { renderStats(); renderCharts(); renderHist(); renderPhases(); }
+  function render() {
+    renderStats(); renderCharts(); renderHist(); renderPhases();
+    renderHooks.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+  }
+  window.App = {
+    get state() { return state; }, save, toast, render, esc, fmtNum, fmtMoney, sorted, startOfDay, pastTotal, DAY,
+    onRender: (f) => { renderHooks.push(f); try { f(); } catch (e) { console.error(e); } },
+  };
   render();
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

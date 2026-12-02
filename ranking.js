@@ -6,6 +6,8 @@
   const C = window.Cloud;
 
   let period = 'week', mode = 'login', note = '', busy = false;
+  let scope = 'all', groups = [], gNote = '';   // scope: 'all' (geral) ou id do grupo
+  const inviteCode = (new URLSearchParams(location.search).get('grupo') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   const NICK_RE = /^[A-Za-z0-9_.]{3,20}$/;
 
   const medal = (p) => ({ 1: '🥇', 2: '🥈', 3: '🥉' }[p] || `${p}º`);
@@ -28,9 +30,9 @@
     if (!C.available) { box.innerHTML = '<div class="empty">Sem internet: o ranking precisa de conexão.</div>'; return; }
     box.innerHTML = '<div class="empty">Carregando…</div>';
     try {
-      const rows = await C.leaderboard(period);
+      const rows = scope === 'all' ? await C.leaderboard(period) : await C.groupLeaderboard(scope, period);
       const me = C.profile && C.profile.nickname.toLowerCase();
-      if (!rows.length) { box.innerHTML = '<div class="empty">Ninguém no ranking nesse período ainda. Seja o primeiro! 🌿</div>'; return; }
+      if (!rows.length) { box.innerHTML = `<div class="empty">${scope === 'all' ? 'Ninguém no ranking nesse período ainda. Seja o primeiro! 🌿' : 'Ninguém no grupo ainda.'}</div>`; return; }
       box.innerHTML = '<ol class="board">' + rows.map((r) => `
         <li class="${me && r.nickname.toLowerCase() === me ? 'me' : ''} p${Math.min(r.pos, 4)}">
           <span class="pos">${medal(r.pos)}</span><span class="nick">${esc(r.nickname)}</span><b>${r.total}</b>
@@ -132,6 +134,83 @@
     document.querySelectorAll('#acctTabs button').forEach((b) => b.onclick = () => { mode = b.dataset.m; note = ''; renderAcct(); });
   }
 
+  // ---------- grupos de amigos ----------
+  function renderScope() {
+    const box = $('rankScope'); if (!box) return;
+    if (!C.session || !groups.length) { box.hidden = true; scope = 'all'; return; }
+    if (scope !== 'all' && !groups.some((g) => g.g_id === scope)) scope = 'all';
+    box.hidden = false;
+    box.innerHTML = `<button class="btn small ${scope === 'all' ? 'on' : ''}" data-s="all">🌍 Geral</button>` +
+      groups.map((g) => `<button class="btn small ${scope === g.g_id ? 'on' : ''}" data-s="${esc(g.g_id)}">👥 ${esc(g.g_name)}</button>`).join('');
+    box.querySelectorAll('button').forEach((b) => b.onclick = () => { scope = b.dataset.s; renderScope(); loadBoard(); });
+  }
+
+  async function loadGroups() {
+    if (!C.session) { groups = []; renderScope(); renderGroups(); return; }
+    try { groups = await C.myGroups(); } catch { /* mantém a lista anterior */ }
+    if (groups.length && window.Metas) Metas.award('turma');
+    renderScope(); renderGroups();
+  }
+
+  const inviteText = (g) => `Entra no meu grupo "${g.g_name}" no Quantos Becks 🌿 Código: ${g.g_code}\n${C.APP_URL}?grupo=${g.g_code}`;
+  async function invite(g) {
+    const text = inviteText(g);
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('Convite copiado! Cola no zap 📋'); }
+    catch { prompt('Copie o convite:', text); }
+  }
+
+  function renderGroups() {
+    const box = $('groups'); if (!box) return;
+    if (!C.ready || !C.available) { box.innerHTML = ''; box.hidden = true; return; }
+    box.hidden = false;
+    if (!C.session) {
+      box.innerHTML = `<h2>👥 Grupos de amigos</h2>
+        <p class="muted" style="margin-top:0">Crie um ranking só da sua turma e chame a galera com um código.${inviteCode ? ` Você recebeu o convite <b>${esc(inviteCode)}</b>: entre ou crie sua conta aqui em cima e depois toque em "Entrar no grupo".` : ' Entre na sua conta pra usar.'}</p>`;
+      return;
+    }
+    const pending = inviteCode && !groups.some((g) => g.g_code === inviteCode) ? inviteCode : '';
+    box.innerHTML = `<h2>👥 Grupos de amigos</h2>
+      ${groups.length ? groups.map((g, i) => `
+        <div class="grp"><div class="gi"><b>${esc(g.g_name)}</b><span>${g.members} ${g.members == 1 ? 'pessoa' : 'pessoas'} · código <code>${esc(g.g_code)}</code></span></div>
+          <button class="btn small" data-inv="${i}">📤 Convidar</button><button class="btn small danger" data-leave="${i}">Sair</button></div>`).join('')
+        : '<p class="muted" style="margin-top:0">Você ainda não está em nenhum grupo. Crie um e mande o código pros amigos.</p>'}
+      <form id="fGroupNew"><label for="gName">Criar grupo</label>
+        <div class="inline-form"><input id="gName" maxlength="30" placeholder="ex: Turma do sítio" required><button class="btn primary" type="submit">Criar</button></div></form>
+      <form id="fGroupJoin"><label for="gCode">Entrar com código</label>
+        <div class="inline-form"><input id="gCode" maxlength="6" placeholder="ex: K7P2QX" autocapitalize="characters" value="${esc(pending)}" required><button class="btn primary" type="submit">Entrar no grupo</button></div></form>
+      ${gNote ? `<p class="form-note">${gNote}</p>` : ''}`;
+    box.querySelectorAll('[data-inv]').forEach((b) => b.onclick = () => invite(groups[+b.dataset.inv]));
+    box.querySelectorAll('[data-leave]').forEach((b) => b.onclick = async () => {
+      const g = groups[+b.dataset.leave];
+      if (!confirm(`Sair do grupo "${g.g_name}"?${g.members == 1 ? ' Você é o único, então o grupo será apagado.' : ''}`)) return;
+      try { await C.leaveGroup(g.g_id); toast('Você saiu do grupo'); gNote = ''; await loadGroups(); loadBoard(); }
+      catch (e) { toast(C.msg(e)); }
+    });
+    $('fGroupNew').onsubmit = (ev) => groupAction(ev, async () => {
+      const name = $('gName').value.trim();
+      if (name.length < 2) throw new Error('O nome do grupo precisa ter de 2 a 30 caracteres');
+      const g = await C.createGroup(name);
+      await loadGroups(); scope = g.g_id; renderScope(); loadBoard();
+      gNote = `✅ Grupo criado! Código: <b>${esc(g.g_code)}</b>. Toque em "Convidar" pra mandar pros amigos.`;
+    });
+    $('fGroupJoin').onsubmit = (ev) => groupAction(ev, async () => {
+      const code = $('gCode').value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(code)) throw new Error('O código tem 6 letras/números');
+      const g = await C.joinGroup(code);
+      await loadGroups(); scope = g.g_id; renderScope(); loadBoard();
+      gNote = `✅ Você entrou em <b>${esc(g.g_name)}</b>!`;
+      if (inviteCode) history.replaceState(null, '', location.pathname);
+    });
+  }
+  async function groupAction(ev, fn) {
+    ev.preventDefault();
+    const btn = ev.target.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
+    gNote = '';
+    try { await fn(); } catch (e) { gNote = '❌ ' + esc(C.msg(e)); }
+    renderGroups();
+  }
+
   // Executa uma ação de formulário mostrando erros
   async function run(ev, fn) {
     ev.preventDefault && ev.preventDefault();
@@ -145,10 +224,12 @@
 
   // ---------- eventos ----------
   C.onChange((ev) => {
-    if (ev === 'SIGNED_OUT') mode = 'login';
-    renderAcct(); loadBoard();
+    if (ev === 'SIGNED_OUT') { mode = 'login'; groups = []; scope = 'all'; }
+    if (ev === 'TOKEN_REFRESHED') return;
+    renderAcct(); loadGroups().then(loadBoard);
   });
-  document.addEventListener('viewchange', (e) => { if (e.detail === 'rank') { renderAcct(); loadBoard(); } });
+  document.addEventListener('viewchange', (e) => { if (e.detail === 'rank') { renderAcct(); loadGroups().then(loadBoard); } });
+  if (inviteCode) setTimeout(() => { window.showView && showView('rank'); toast(`Convite pro grupo ${inviteCode} 👥`); }, 300);
 
   renderAcct();
   C.init().catch(() => {});

@@ -111,6 +111,28 @@ window.Cloud = (() => {
       const { data, error } = await need().rpc('leaderboard', { period });
       if (error) throw error; return data || [];
     },
+    // ---------- grupos de amigos ----------
+    async myGroups() {
+      if (!session) return [];
+      const { data, error } = await need().rpc('my_groups');
+      if (error) throw error; return data || [];
+    },
+    async createGroup(name) {
+      const { data, error } = await need().rpc('create_group', { gname: name });
+      if (error) throw error; return data && data[0];
+    },
+    async joinGroup(code) {
+      const { data, error } = await need().rpc('join_group', { gcode: code });
+      if (error) throw error; return data && data[0];
+    },
+    async leaveGroup(id) {
+      const { error } = await need().rpc('leave_group', { gid: id });
+      if (error) throw error;
+    },
+    async groupLeaderboard(id, period) {
+      const { data, error } = await need().rpc('group_leaderboard', { gid: id, period });
+      if (error) throw error; return data || [];
+    },
     async myTotals() {
       if (!session) return null;
       const { count, error } = await sb.from('entries').select('id', { count: 'exact', head: true });
