@@ -435,7 +435,11 @@ I18N.add('es', {
   "Emoji": "Emoji",
   "ex: Chocolate": "ej: Chocolate",
   "Nome do contador": "Nombre del contador",
-  "Adicionar": "Agregar"
+  "Adicionar": "Agregar",
+  "Kits e acessórios": "Kits y accesorios",
+  "Sedas, piteiras, dichavadores e bandejas": "Papeles, boquillas, picadores y bandejas",
+  "Como conseguir cannabis medicinal": "Cómo conseguir cannabis medicinal",
+  "Consulta, receita, Anvisa e associações": "Consulta, receta y acceso"
 }, {
   facts: [
     { icon: '🧬', tag: 'Hace ~12 mil años', text: 'Estudios genéticos (Science Advances, 2021) indican que el cannabis fue domesticado en el este de Asia hace unos 12 mil años, cuando la agricultura estaba empezando.' },

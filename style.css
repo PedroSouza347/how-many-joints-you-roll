@@ -348,3 +348,6 @@ body.trk-other .other-only { display: block; }
 .trk-list .check { margin: 4px 0; align-items: center; }
 .trk-list .check .del { margin-left: auto; background: none; border: 0; color: var(--muted, #b9a8e6); font-size: 18px; cursor: pointer; }
 .trk-list .check small { opacity: .65; margin-left: 4px; }
+
+/* loja: escondida no app da Play Store e fora do português */
+body.no-shop .shop-link { display: none; }

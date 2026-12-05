@@ -435,7 +435,11 @@ I18N.add('en', {
   "Emoji": "Emoji",
   "ex: Chocolate": "e.g. Chocolate",
   "Nome do contador": "Counter name",
-  "Adicionar": "Add"
+  "Adicionar": "Add",
+  "Kits e acessórios": "Kits and accessories",
+  "Sedas, piteiras, dichavadores e bandejas": "Papers, tips, grinders and trays",
+  "Como conseguir cannabis medicinal": "How to get medical cannabis",
+  "Consulta, receita, Anvisa e associações": "Doctor visit, prescription and access"
 }, {
   facts: [
     { icon: '🧬', tag: '~12,000 years ago', text: 'Genetic studies (Science Advances, 2021) suggest cannabis was domesticated in East Asia about 12,000 years ago, when farming was just beginning.' },

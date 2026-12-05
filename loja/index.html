@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d0740">
+<title>Kits, acessórios e cannabis medicinal · Quantos becks você já enrolou?</title>
+<meta name="description" content="Sedas, piteiras, dichavadores e kits no Mercado Livre, e o passo a passo pra conseguir cannabis medicinal com receita no Brasil.">
+<meta property="og:title" content="Kits, acessórios e cannabis medicinal">
+<meta property="og:description" content="Sedas, dichavadores e kits no Mercado Livre, e como conseguir cannabis medicinal legalmente.">
+<meta property="og:image" content="https://pedrosouza347.github.io/how-many-joints-you-roll/og.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+  body { padding-bottom: 40px; }
+  .card p, .card li { line-height: 1.55; color: var(--text); }
+  .card a:not(.btn) { color: var(--green); }
+  .shop { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .item { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; text-decoration: none; color: var(--text);
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); transition: transform .15s, border-color .15s; }
+  .item:hover, .item:focus-visible { transform: translateY(-2px); border-color: var(--green); }
+  .item .ic { font-size: 30px; }
+  .item b { font-size: 15px; }
+  .item span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .item i { font-style: normal; font-size: 12px; font-weight: 800; color: var(--yellow, #ffd60a); margin-top: auto; padding-top: 6px; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .steps li { counter-increment: s; position: relative; padding: 12px 14px 12px 54px; border-radius: 14px; background: rgba(255,255,255,.05); }
+  .steps li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 900; color: #1d0740; background: linear-gradient(135deg, var(--green), #ffd60a); }
+  .steps li > b:first-child { display: block; margin-bottom: 2px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .links a { text-decoration: none; }
+  .note { font-size: 12.5px; color: var(--muted); }
+  .back { display: inline-block; margin: 4px 0 10px; color: var(--green); text-decoration: none; font-weight: 700; }
+  @media (max-width: 380px) { .shop { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="rasta-bar"></div>
+<main>
+  <a class="back" href="../">← Voltar pro app</a>
+  <header class="top"><h1>Kits e acessórios <span>e cannabis medicinal</span></h1></header>
+
+  <div class="card">
+    <h2>🛒 Monte seu kit</h2>
+    <p class="muted" style="margin-top:0">Toque numa categoria pra ver as opções no Mercado Livre.</p>
+    <div class="shop" id="shop"></div>
+    <p class="note" id="aff">Os links levam ao Mercado Livre. Este app não vende nada e não tem relação com os vendedores: confira a reputação do vendedor antes de comprar.</p>
+  </div>
+
+  <div class="card" id="medicinal">
+    <h2>🩺 Cannabis medicinal: como conseguir legalmente</h2>
+    <p style="margin-top:0">No Brasil dá pra usar cannabis medicinal com receita. O caminho é este:</p>
+    <ol class="steps">
+      <li><b>Consulta com um médico prescritor</b>Qualquer médico pode receitar, mas o mais fácil é procurar quem já trabalha com cannabis. A primeira consulta pode ser por vídeo (teleconsulta). Em tratamentos longos, o CFM pede consultas presenciais de tempos em tempos.</li>
+      <li><b>Receita e laudo</b>O médico avalia seu caso e, se indicar, faz a receita e o laudo. Até 0,2% de THC, a receita é do tipo B (azul). Acima disso, é do tipo A (amarela).</li>
+      <li><b>Comprar o produto</b>São três caminhos: <b>farmácia</b>, onde produtos autorizados pela Anvisa são vendidos com receita (RDC 327/2019); <b>importação</b>, com cadastro gratuito na Anvisa usando receita, laudo e documentos; ou <b>associações de pacientes</b>, que produzem óleo para associados com receita.</li>
+    </ol>
+    <div class="links">
+      <a class="btn small" href="https://clickcannabis.com/" target="_blank" rel="noopener">🩺 Click Cannabis: consulta online</a>
+      <a class="btn small" href="https://www.gov.br/pt-br/servicos/solicitar-autorizacao-para-importacao-excepcional-de-produtos-a-base-de-canabidiol" target="_blank" rel="noopener">📄 Autorização de importação na Anvisa</a>
+      <a class="btn small" href="https://abraceesperanca.org.br/" target="_blank" rel="noopener">🤝 Abrace Esperança (associação)</a>
+    </div>
+    <p class="note">Conteúdo informativo, não é orientação médica. Não temos relação com os serviços citados. Converse com um médico antes de começar qualquer tratamento.</p>
+  </div>
+
+  <p class="muted" style="text-align:center">Só para maiores de 18 anos. Respeite as leis do seu país.</p>
+</main>
+<script>
+// Links do Mercado Livre. Para ganhar comissão, troque cada "url" pelo link de afiliado
+// gerado no painel de afiliados (meli.la/...). Sem "url", usa a busca normal.
+const ITENS = [
+  { ic: '🧻', t: 'Sedas', d: 'King size, slim, de papel de arroz ou celulose.', q: 'seda king size slim' },
+  { ic: '🎟️', t: 'Piteiras e filtros', d: 'Blocos de piteira de papel e filtros prontos.', q: 'piteira de papel bloco' },
+  { ic: '🌀', t: 'Dichavadores', d: 'De metal, acrílico ou madeira, com 2 a 4 partes.', q: 'dichavador metal 4 partes' },
+  { ic: '🍽️', t: 'Bandejas', d: 'Pra bolar sem sujeira e sem perder nada.', q: 'bandeja para bolar' },
+  { ic: '🧰', t: 'Kits completos', d: 'Seda, piteira, dichavador e bandeja num pacote só.', q: 'kit tabacaria seda piteira dichavador bandeja' },
+  { ic: '🌯', t: 'Bolador (rolling machine)', d: 'Pra quem ainda tá pegando o jeito.', q: 'bolador de cigarro rolling machine' },
+  { ic: '🫙', t: 'Potes herméticos', d: 'Guardam o cheiro e mantêm fresco.', q: 'pote hermetico vidro pequeno' },
+  { ic: '🔥', t: 'Isqueiros', d: 'Recarregáveis e com chama protegida contra vento.', q: 'isqueiro recarregavel' },
+];
+const ml = (q) => 'https://lista.mercadolivre.com.br/' + encodeURIComponent(q.replace(/\s+/g, '-'));
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.getElementById('shop').innerHTML = ITENS.map((i) =>
+  `<a class="item" href="${esc(i.url || ml(i.q))}" target="_blank" rel="noopener sponsored"><div class="ic">${i.ic}</div><b>${esc(i.t)}</b><span>${esc(i.d)}</span><i>Ver no Mercado Livre →</i></a>`).join('');
+// Aviso de afiliado aparece só quando houver links de afiliado.
+if (ITENS.some((i) => i.url)) document.getElementById('aff').textContent =
+  'Alguns links são de afiliado: se você comprar por eles, o app ganha uma pequena comissão, sem custo extra pra você. Confira a reputação do vendedor antes de comprar.';
+</script>
+</body>
+</html>

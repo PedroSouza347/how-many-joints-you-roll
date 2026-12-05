@@ -6,6 +6,10 @@
   I18N.applyDom();
   document.title = T('Quantos becks você já enrolou?');
   document.documentElement.lang = L;
+  // A loja só aparece no site em português: fica fora do app da Play Store (TWA) por causa das regras da loja.
+  try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('twa', '1'); } catch {}
+  let twa = false; try { twa = sessionStorage.getItem('twa') === '1'; } catch {}
+  if (twa || I18N.lang !== 'pt') document.body.classList.add('no-shop');
   const C = window.CONTENT;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
