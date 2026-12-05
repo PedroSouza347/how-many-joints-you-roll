@@ -8,6 +8,9 @@ window.Metas = (() => {
   // ---------- contas ----------
   const gramsPer = () => +S().cfg.grams || 0;
   const pricePer = () => +S().cfg.price || 0;
+  const trk = () => A.trkInfo();
+  const beck = () => A.isBeck();
+  const pauseTitle = () => (beck() ? T('Pausa de tolerância') : T('Pausa') + ` ${trk().e} ${trk().n}`);
   const countIn = (a, b) => S().entries.filter((t) => t >= a && t < b).length;
   const spendIn = (a, b) => countIn(a, b) * gramsPer() * pricePer();
   const monthStart = (d = new Date(), off = 0) => new Date(d.getFullYear(), d.getMonth() + off, 1).getTime();
@@ -44,8 +47,8 @@ window.Metas = (() => {
     const box = $('breakCard'); if (!box) return;
     const b = S().tbreak, best = bestBreakMs();
     if (!b) {
-      box.innerHTML = `<h2>🧘 ${T('Pausa de tolerância')}</h2>
-        <p class="muted" style="margin-top:0">${T('Ficar uns dias sem baixa a tolerância: depois, menos erva dá a mesma brisa (e sobra dinheiro). Escolha uma meta e comece.')}</p>
+      box.innerHTML = `<h2>🧘 ${pauseTitle()}</h2>
+        <p class="muted" style="margin-top:0">${beck() ? T('Ficar uns dias sem baixa a tolerância: depois, menos erva dá a mesma brisa (e sobra dinheiro). Escolha uma meta e comece.') : T('Ficar uns dias sem {x} ajuda a diminuir e sobra dinheiro. Escolha uma meta e comece.', { x: trk().many })}</p>
         <div class="seg" id="breakGoals">${[2, 7, 14, 30].map((d) => `<button class="btn small ${d === breakGoal ? 'on' : ''}" data-d="${d}">${T('{n} dias', { n: d })}</button>`).join('')}</div>
         <button class="btn primary wide" id="breakStart">${T('Começar pausa agora')}</button>
         ${best ? `<p class="muted">${T('Sua maior pausa: <b>{t}</b>', { t: fmtDays(best) })}</p>` : ''}`;
@@ -58,9 +61,9 @@ window.Metas = (() => {
     }
     const ms = Date.now() - b.start, pct = Math.min(100, (ms / (b.goal * DAY)) * 100), done = pct >= 100;
     const left = b.goal * DAY - ms;
-    box.innerHTML = `<h2>🧘 ${T('Pausa de tolerância')}</h2>
+    box.innerHTML = `<h2>🧘 ${pauseTitle()}</h2>
       <div class="break-big">${fmtDays(ms)}</div>
-      <div class="muted" style="text-align:center">${T('sem fumar · meta: {n} dias', { n: b.goal })}</div>
+      <div class="muted" style="text-align:center">${(trk().smoke ? T('sem fumar · meta: {n} dias', { n: b.goal }) : T('sem registrar · meta: {n} dias', { n: b.goal }))}</div>
       <div class="goalbar ${done ? 'ok' : ''}"><i style="width:${pct}%"></i></div>
       <p style="text-align:center;margin:6px 0 12px">${done ? T('🎉 <b>Meta batida!</b> Pode continuar e aumentar o recorde.') : T('Faltam <b>{t}</b>. Você consegue!', { t: fmtDays(left) })}</p>
       <button class="btn wide" id="breakEnd">${T('Encerrar pausa')}</button>`;
@@ -102,7 +105,7 @@ window.Metas = (() => {
       <div class="goalbar ${cls}"><i style="width:${Math.min(100, pct)}%"></i></div>
       <p class="muted">${pct >= 100 ? T('Passou {v} do limite.', { v: A.fmtMoney(spent - goal) }) : T('Ainda tem <b>{v}</b> até o limite.', { v: A.fmtMoney(goal - spent) })}
       ${T('Nesse ritmo o mês fecha em <b>{v}</b>.', { v: A.fmtMoney(proj) })}</p>
-      ${!gramsPer() || !pricePer() ? `<p class="muted">${T('⚠️ Configure gramas e preço em Ajustes pra conta ficar certa.')}</p>` : ''}`;
+      ${!gramsPer() || !pricePer() ? `<p class="muted">${beck() ? T('⚠️ Configure gramas e preço em Ajustes pra conta ficar certa.') : T('⚠️ Configure o preço por unidade em Ajustes pra conta ficar certa.')}</p>` : ''}`;
   }
 
   // ---------- conquistas ----------
@@ -149,7 +152,7 @@ window.Metas = (() => {
   }
 
   function check() {
-    const st = S(), e = st.entries, n = e.length;
+    const st = S(), b0 = beck(), e = b0 ? st.entries : [], n = e.length;
     if (n >= 1) award('primeiro');
     if (n >= 10) award('dez');
     if (n >= 100) award('cem');
@@ -160,12 +163,12 @@ window.Metas = (() => {
     if (e.some((t) => new Date(t).getHours() < 5)) award('coruja');
     if (st.flags.tutDone) award('seda');
     if ((st.quizBest || 0) >= Math.min(8, (window.CONTENT.quiz || []).length)) award('erva');
-    const best = bestBreakMs();
+    const best = b0 ? bestBreakMs() : 0;
     if (best >= 2 * DAY) award('pausa2');
     if (best >= 7 * DAY) award('pausa7');
     if (best >= 30 * DAY) award('pausa30');
     const goal = +st.cfg.goal || 0;
-    if (goal && st.cfg.goalSince && st.cfg.goalSince < monthStart()) {
+    if (b0 && goal && st.cfg.goalSince && st.cfg.goalSince < monthStart()) {
       const a = monthStart(new Date(), -1), b = monthStart();
       if (countIn(a, b) > 0 && spendIn(a, b) <= goal) award('bolso');
     }
@@ -250,7 +253,7 @@ window.Metas = (() => {
     const img = await mascotImage();
     if (img) x.drawImage(img, W / 2 - 180, 280, 360, 396);
     fit(x, String(week), W / 2, 930, 900, 250, 900);
-    fit(x, week === 1 ? T('beck nos últimos 7 dias') : T('becks nos últimos 7 dias'), W / 2, 1005, 980, 50, 700, '#d9c9ff');
+    fit(x, beck() ? (week === 1 ? T('beck nos últimos 7 dias') : T('becks nos últimos 7 dias')) : T('{x} nos últimos 7 dias', { x: `${trk().e} ${week === 1 ? trk().one : trk().many}` }), W / 2, 1005, 980, 50, 700, '#d9c9ff');
     const vals = [];
     for (let i = 6; i >= 0; i--) { const a = d0 - i * DAY; vals.push({ v: countIn(a, a + DAY), l: new Date(a).toLocaleDateString(L, { weekday: 'short' }).replace('.', '') }); }
     const max = Math.max(1, ...vals.map((v) => v.v)), bw = 96, gap = 44, bx = (W - (7 * bw + 6 * gap)) / 2, base = 1390, bh = 250;
@@ -264,7 +267,7 @@ window.Metas = (() => {
     const grams = week * gramsPer();
     boxes(x, [
       [T('Média/dia'), num1(week / 7)],
-      showMoney ? [T('Gasto'), A.fmtMoney(grams * pricePer())] : [T('Gramas'), num1(grams) + ' g'],
+      showMoney || !beck() ? [T('Gasto'), A.fmtMoney(grams * pricePer())] : [T('Gramas'), num1(grams) + ' g'],
       S().tbreak ? [T('Em pausa'), daysOnly(Date.now() - S().tbreak.start)] : [T('Conquistas'), `${Object.keys(S().badges).length}/${BADGES.length}`],
     ], 1500);
   }
@@ -273,11 +276,11 @@ window.Metas = (() => {
     const showMoney = !$('shareMoney') || $('shareMoney').checked;
     const y = new Date().getFullYear(), a = new Date(y, 0, 1).getTime(), b = new Date(y + 1, 0, 1).getTime();
     const e = S().entries.filter((t) => t >= a && t < b), n = e.length;
-    header(x, T('Meu {y}', { y }), T('em becks 🌿'));
+    header(x, T('Meu {y}', { y }), beck() ? T('em becks 🌿') : T('em {x}', { x: `${trk().many} ${trk().e}` }));
     const img = await mascotImage();
     if (img) x.drawImage(img, W / 2 - 130, 280, 260, 286);
     fit(x, A.fmtNum(n), W / 2, 820, 950, 240, 900);
-    fit(x, n === 1 ? T('beck registrado esse ano') : T('becks registrados esse ano'), W / 2, 895, 980, 50, 700, '#d9c9ff');
+    fit(x, beck() ? (n === 1 ? T('beck registrado esse ano') : T('becks registrados esse ano')) : T('{x} neste ano', { x: n === 1 ? trk().one : trk().many }), W / 2, 895, 980, 50, 700, '#d9c9ff');
     const byMonth = Array(12).fill(0), byDow = Array(7).fill(0), byHour = Array(8).fill(0);
     e.forEach((t) => { const d = new Date(t); byMonth[d.getMonth()]++; byDow[d.getDay()]++; byHour[Math.floor(d.getHours() / 3)]++; });
     const top = (arr) => arr.indexOf(Math.max(...arr));
@@ -291,20 +294,20 @@ window.Metas = (() => {
       [T('Dia favorito'), n ? dowName : '—'],
       [T('Horário favorito'), n ? `${hi * 3}h–${hi * 3 + 3}h` : '—'],
       [T('Média/dia'), num1(n / daysSoFar)],
-      showMoney ? [T('Gasto'), A.fmtMoney(grams * pricePer())] : [T('Gramas'), num1(grams) + ' g'],
+      showMoney || !beck() ? [T('Gasto'), A.fmtMoney(grams * pricePer())] : [T('Gramas'), num1(grams) + ' g'],
       [T('Maior pausa'), bestBreakMs() ? daysOnly(bestBreakMs()) : '—'],
     ], 1000, 2);
   }
 
   async function drawPause(x) {
     const b = S().tbreak, best = bestBreakMs();
-    header(x, T('Pausa de tolerância'), b ? T('tô firme 💪') : T('meu recorde'));
+    header(x, pauseTitle(), b ? T('tô firme 💪') : T('meu recorde'));
     const img = await mascotImage();
     if (img) x.drawImage(img, W / 2 - 200, 300, 400, 440);
     const ms = b ? Date.now() - b.start : best;
     const d = Math.floor(ms / DAY);
     fit(x, ms ? (d ? String(d) : fmtDays(ms)) : '0', W / 2, 1060, 950, d ? 300 : 150, 900);
-    fit(x, d === 1 ? T('dia sem fumar') : T('dias sem fumar'), W / 2, 1140, 980, 56, 700, '#d9c9ff');
+    fit(x, trk().smoke ? (d === 1 ? T('dia sem fumar') : T('dias sem fumar')) : (d === 1 ? T('dia sem {x}', { x: trk().many }) : T('dias sem {x}', { x: trk().many })), W / 2, 1140, 980, 56, 700, '#d9c9ff');
     if (b) {
       const pct = Math.min(1, ms / (b.goal * DAY));
       x.fillStyle = '#ffffff22'; rr(x, 140, 1230, 800, 44, 22); x.fill();

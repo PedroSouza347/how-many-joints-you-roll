@@ -108,18 +108,25 @@
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } }
+  // O botão +1 sempre conta beck, mesmo se outro contador estiver ativo no app.
+  function becks(s) {
+    if (!s.trk || !s.trk.active || s.trk.active === 'beck') return (s.entries = s.entries || []);
+    const d = s.trk.data = s.trk.data || {};
+    d.beck = d.beck || { entries: [], tbreak: null, breaks: [], cfg: {} };
+    return (d.beck.entries = d.beck.entries || []);
+  }
   const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
   function stats() {
-    const s = load(), e = s.entries || [], d0 = startOfDay();
+    const s = load(), e = becks(s), d0 = startOfDay();
     const today = e.filter((t) => t >= d0).length, life = e.length;
     $('sub').textContent = T('Hoje: {t} · Na vida: {l}', { t: today, l: life.toLocaleString(L) });
   }
 
   function register() {
-    const s = load(); s.entries = s.entries || [];
+    const s = load();
     const now = Date.now();
-    s.entries.push(now);
+    becks(s).push(now);
     if (!save(s)) { $('hint').textContent = T('Não deu pra salvar neste navegador'); return; }
     lastAdded = now;
     if (window.Cloud) {
@@ -148,8 +155,8 @@
   $('tap').onclick = register;
   $('undo').onclick = () => {
     if (!lastAdded) return;
-    const s = load(); const i = (s.entries || []).lastIndexOf(lastAdded);
-    if (i >= 0) { s.entries.splice(i, 1); save(s); }
+    const s = load(), e = becks(s), i = e.lastIndexOf(lastAdded);
+    if (i >= 0) { e.splice(i, 1); save(s); }
     if (window.Cloud) Cloud.onLocalUndo(lastAdded);
     $('cloud').textContent = '';
     ready(T('Desfeito. Toque pra registrar'));
@@ -160,7 +167,7 @@
   // Ao abrir pelo ícone, já registra (com proteção contra toque duplo).
   stats();
   if (auto) {
-    const e = load().entries || [], last = e.length ? Math.max(...e) : 0;
+    const e = becks(load()), last = e.length ? Math.max(...e) : 0;
     if (Date.now() - last < 10000) ready(T('Acabou de registrar. Toque pra mais um'));
     else register();
   } else {

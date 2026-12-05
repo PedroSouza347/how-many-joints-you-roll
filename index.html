@@ -79,6 +79,7 @@
     </div>
 
     <div class="card">
+      <div class="trk-chips" id="trkChips" hidden></div>
       <div class="big-wrap">
         <div class="ring" id="ring"><button class="big" id="add" aria-label="Registrar um">+1<small>REGISTRAR</small></button></div>
         <div class="today-num">Hoje: <b id="today">0</b></div>
@@ -100,7 +101,7 @@
         <div class="stat"><div class="n" id="s-month">0</div><div class="l">Este mês</div></div>
         <div class="stat"><div class="n" id="s-year">0</div><div class="l">Este ano</div></div>
         <div class="stat"><div class="n" id="s-avg">0</div><div class="l">Média/dia (30 dias)</div></div>
-        <div class="stat"><div class="n" id="s-grams">0 g</div><div class="l">Gramas estimadas (registrados)</div></div>
+        <div class="stat beck-only"><div class="n" id="s-grams">0 g</div><div class="l">Gramas estimadas (registrados)</div></div>
         <div class="stat"><div class="n" id="s-money">R$ 0</div><div class="l">Gasto estimado (registrados)</div></div>
         <div class="stat"><div class="n" id="s-streak">0</div><div class="l">Dias seguidos sem</div></div>
         <div class="stat"><div class="n" id="s-last">—</div><div class="l">Último registro</div></div>
@@ -215,13 +216,24 @@
       <p class="muted">No Android dá também pra segurar o dedo no ícone do app e escolher <b>+1 Registrar agora</b>.</p>
     </div>
     <div class="card">
-      <h2>Valores</h2>
+      <h2>Valores <span class="trk-tag" id="trkTag"></span></h2>
       <div class="grid2">
-        <div><label>Gramas por baseado</label><input type="number" step="0.05" min="0" id="cfgGrams"></div>
-        <div><label>Preço por grama</label><input type="number" step="0.5" min="0" id="cfgPrice"></div>
+        <div class="beck-only"><label>Gramas por baseado</label><input type="number" step="0.05" min="0" id="cfgGrams"></div>
+        <div class="beck-only"><label>Preço por grama</label><input type="number" step="0.5" min="0" id="cfgPrice"></div>
+        <div class="other-only"><label for="cfgUnit">Preço por unidade</label><input type="number" step="0.5" min="0" id="cfgUnit"></div>
         <div><label for="cfgCur">Moeda (símbolo)</label><input id="cfgCur" maxlength="4"></div>
       </div>
       <p class="muted">Usado só pra estimar gramas e gasto dos registros.</p>
+    </div>
+    <div class="card">
+      <h2>🧮 Outros contadores</h2>
+      <p class="muted" style="margin-top:0">Conte também outras coisas que você quer acompanhar. Cada contador tem seus próprios números, gráficos, meta de gastos e pausa. O ranking continua só com os becks.</p>
+      <div class="trk-list" id="trkList"></div>
+      <form class="inline-form" id="trkForm">
+        <input id="trkEmoji" maxlength="4" placeholder="🍫" aria-label="Emoji" style="max-width:64px;text-align:center">
+        <input id="trkName" maxlength="20" placeholder="ex: Chocolate" aria-label="Nome do contador" required>
+        <button class="btn primary" type="submit">Adicionar</button>
+      </form>
     </div>
     <div class="card">
       <h2>Backup</h2>

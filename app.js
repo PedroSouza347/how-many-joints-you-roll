@@ -13,12 +13,15 @@
 
   // sempre um objeto novo (nada compartilhado entre o estado e os valores padrão)
   const fresh = () => ({ entries: [], phases: [], cfg: { grams: 0.4, price: 15, volume: 0.8, goal: 0, goalSince: 0 }, quizBest: 0,
-    badges: {}, tbreak: null, breaks: [], flags: {}, visits: [] });
+    badges: {}, tbreak: null, breaks: [], flags: {}, visits: [], trk: { active: 'beck', on: [], custom: {}, data: {} } });
   const load = (data) => {
     const d = fresh(), st = Object.assign(d, data || {});
     st.cfg = Object.assign(fresh().cfg, (data && data.cfg) || {});
     for (const k of ['badges', 'flags']) if (!st[k] || typeof st[k] !== 'object') st[k] = {};
     for (const k of ['entries', 'phases', 'breaks', 'visits']) if (!Array.isArray(st[k])) st[k] = [];
+    const t = st.trk = Object.assign(fresh().trk, (data && data.trk) || {});
+    if (!Array.isArray(t.on)) t.on = [];
+    for (const k of ['custom', 'data']) if (!t[k] || typeof t[k] !== 'object') t[k] = {};
     return st;
   };
   let state;
@@ -38,6 +41,73 @@
   const cur = () => (state.cfg.cur || '').trim() || CUR[I18N.lang] || 'R$';
   const fmtMoney = (n) => cur() + ' ' + n.toLocaleString(L, { maximumFractionDigits: 0 });
   const fmtTime = (t) => new Date(t).toLocaleTimeString(L, { hour: '2-digit', minute: '2-digit' });
+
+  // ---------- contadores (beck + outros) ----------
+  // Os dados do contador ativo ficam no topo do estado (entries, tbreak, breaks e parte do cfg);
+  // os outros ficam guardados em state.trk.data até serem escolhidos.
+  const PRESETS = {
+    cigarro: { e: '🚬', n: () => T('Cigarro'), one: () => T('cigarro'), many: () => T('cigarros'), price: 1, smoke: true },
+    vape: { e: '💨', n: () => T('Vape'), one: () => T('sessão de vape'), many: () => T('sessões de vape'), price: 2, smoke: true },
+    bebida: { e: '🍺', n: () => T('Bebida'), one: () => T('dose'), many: () => T('doses'), price: 8 },
+    cafe: { e: '☕', n: () => T('Café'), one: () => T('café'), many: () => T('cafés'), price: 5 },
+  };
+  const SWAP = ['entries', 'tbreak', 'breaks'], SWAPC = ['grams', 'price', 'goal', 'goalSince'];
+  function trkInfo(id = state.trk.active) {
+    if (id === 'beck') return { id, e: '🌿', n: T('Beck'), one: T('beck'), many: T('becks'), smoke: true, beck: true };
+    const p = PRESETS[id];
+    if (p) return { id, e: p.e, n: p.n(), one: p.one(), many: p.many(), smoke: !!p.smoke };
+    const c = state.trk.custom[id] || { e: '⭐', n: '?' };
+    return { id, e: c.e || '⭐', n: c.n, one: c.n.toLowerCase(), many: c.n.toLowerCase(), smoke: false };
+  }
+  const trkIds = () => ['beck', ...state.trk.on.filter((id) => PRESETS[id] || state.trk.custom[id])];
+  function switchTrk(id) {
+    const t = state.trk; if (id === t.active) return;
+    const d = { cfg: {} };
+    SWAP.forEach((k) => { d[k] = state[k]; }); SWAPC.forEach((k) => { d.cfg[k] = state.cfg[k]; });
+    t.data[t.active] = d;
+    const n = t.data[id] || { entries: [], tbreak: null, breaks: [], cfg: { grams: 1, price: (PRESETS[id] || {}).price || 0, goal: 0, goalSince: 0 } };
+    state.entries = n.entries || []; state.tbreak = n.tbreak || null; state.breaks = n.breaks || [];
+    SWAPC.forEach((k) => { state.cfg[k] = (n.cfg || {})[k] ?? (k === 'grams' ? 1 : 0); });
+    delete t.data[id]; t.active = id;
+    if (id !== 'beck') state.cfg.grams = 1;   // nos outros contadores o gasto é unidades × preço
+    save(); syncTrk(); render();
+  }
+  function syncTrk() {
+    if (!trkIds().includes(state.trk.active)) { switchTrk('beck'); return; }   // contador escondido: volta pro beck
+    const info = trkInfo(), ids = trkIds();
+    document.body.classList.toggle('trk-other', !info.beck);
+    const chips = $('trkChips');
+    chips.hidden = ids.length < 2;
+    chips.innerHTML = ids.map((id) => { const i = trkInfo(id); return `<button data-trk="${id}" class="${id === info.id ? 'on' : ''}">${esc(i.e)} ${esc(i.n)}</button>`; }).join('');
+    chips.querySelectorAll('button').forEach((b) => b.onclick = () => switchTrk(b.dataset.trk));
+    $('trkTag').textContent = ids.length > 1 ? `· ${info.e} ${info.n}` : '';
+    $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price; $('cfgUnit').value = state.cfg.price;
+    $('trkList').innerHTML = [...Object.keys(PRESETS), ...Object.keys(state.trk.custom)].map((id) => {
+      const i = trkInfo(id), has = state.trk.data[id] && (state.trk.data[id].entries || []).length;
+      return `<label class="check"><input type="checkbox" data-on="${id}" ${state.trk.on.includes(id) ? 'checked' : ''}><span>${esc(i.e)} ${esc(i.n)}${has ? ` <small>(${has})</small>` : ''}</span>${PRESETS[id] ? '' : `<button type="button" class="del" data-del="${id}" aria-label="${esc(T('Apagar'))}">🗑</button>`}</label>`;
+    }).join('');
+    $('trkList').querySelectorAll('[data-on]').forEach((c) => c.onchange = () => {
+      const id = c.dataset.on, on = state.trk.on;
+      if (c.checked) { if (!on.includes(id)) on.push(id); } else state.trk.on = on.filter((x) => x !== id);
+      save(); syncTrk();
+    });
+    $('trkList').querySelectorAll('[data-del]').forEach((b) => b.onclick = (ev) => {
+      ev.preventDefault();
+      const id = b.dataset.del, i = trkInfo(id);
+      if (!confirm(T('Apagar o contador "{n}" e todos os registros dele?', { n: i.n }))) return;
+      if (state.trk.active === id) switchTrk('beck');
+      delete state.trk.custom[id]; delete state.trk.data[id]; state.trk.on = state.trk.on.filter((x) => x !== id);
+      save(); syncTrk();
+    });
+  }
+  $('trkForm').onsubmit = (ev) => {
+    ev.preventDefault();
+    const n = $('trkName').value.trim().slice(0, 20); if (!n) return;
+    const id = 'c' + Date.now().toString(36);
+    state.trk.custom[id] = { n, e: [...($('trkEmoji').value.trim() || '⭐')].slice(0, 2).join('') };
+    state.trk.on.push(id); $('trkName').value = ''; $('trkEmoji').value = '';
+    save(); syncTrk(); switchTrk(id); toast(T('Contador "{n}" criado', { n }));
+  };
 
   // ---------- mascote ----------
   (function drawLeaf() {
@@ -79,7 +149,7 @@
   $('add').onclick = async () => {
     if (window.Metas && !Metas.okToAdd()) return;
     const ts = Date.now(); add(ts); toast(T('+1 registrado'));
-    if (window.Cloud) {
+    if (window.Cloud && state.trk.active === 'beck') {
       const r = await Cloud.onLocalAdd(ts);
       if (r.ok) toast(T('+1 registrado · no ranking ✓'));
       else if (!r.skipped) toast(T('Contou aqui, mas não no ranking: ') + r.msg);
@@ -89,7 +159,7 @@
     if (!state.entries.length) return toast(T('Nada pra desfazer'));
     const s = sorted(); const last = s[s.length - 1];
     state.entries.splice(state.entries.indexOf(last), 1); save(); render(); toast(T('Último removido'));
-    if (window.Cloud) Cloud.onLocalUndo(last);
+    if (window.Cloud && state.trk.active === 'beck') Cloud.onLocalUndo(last);
   };
   $('addPast').onclick = () => {
     const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -300,6 +370,7 @@
   $('cfgLang').value = I18N.lang; $('cfgLang').onchange = (ev) => I18N.setLang(ev.target.value);
   $('cfgGrams').oninput = (ev) => { state.cfg.grams = ev.target.value; save(); renderStats(); };
   $('cfgPrice').oninput = (ev) => { state.cfg.price = ev.target.value; save(); renderStats(); };
+  $('cfgUnit').oninput = (ev) => { state.cfg.price = ev.target.value; save(); renderStats(); };
   $('exp').onclick = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -314,14 +385,14 @@
       if (!Array.isArray(data.entries)) throw 0;
       if (!confirm(T('Importar {n} registros? Isso substitui os dados atuais.', { n: data.entries.length }))) return;
       state = load(data);
-      save(); $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price; render(); toast(T('Importado'));
+      save(); syncTrk(); render(); toast(T('Importado'));
     } catch { toast(T('Arquivo inválido')); }
     ev.target.value = '';
   };
   $('wipe').onclick = () => {
     if (!confirm(T('Apagar TODOS os registros? Não dá pra desfazer.'))) return;
     state = load(null); save();
-    $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price; render(); toast(T('Tudo apagado'));
+    syncTrk(); render(); toast(T('Tudo apagado'));
   };
 
   // ---------- navegação ----------
@@ -340,10 +411,11 @@
     renderHooks.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
   }
   window.App = {
-    get state() { return state; }, save, toast, render, esc, fmtNum, fmtMoney, sorted, startOfDay, DAY,
+    get state() { return state; }, save, toast, render, esc, fmtNum, fmtMoney, sorted, startOfDay, DAY, trkInfo,
+    isBeck: () => state.trk.active === 'beck',
     onRender: (f) => { renderHooks.push(f); try { f(); } catch (e) { console.error(e); } },
   };
-  render();
+  syncTrk(); render();
   { const v = new URLSearchParams(location.search).get('view'); if (v && document.getElementById('v-' + v)) showView(v); }
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
