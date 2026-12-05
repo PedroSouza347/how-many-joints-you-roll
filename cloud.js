@@ -1,5 +1,6 @@
 // Conta e ranking online (Supabase). Usado pelo app e pelo botão +1.
 window.Cloud = (() => {
+  const T = window.T || ((s, p) => (p ? s.replace(/\{(\w+)\}/g, (m, k) => (k in p ? p[k] : m)) : s));
   const SB_URL = 'https://ggotsysublvlfuhkjjgs.supabase.co';
   const SB_KEY = 'sb_publishable_nG3Qc9FJXeCJcaIX17F_Ow_upSzA5QG'; // chave pública (feita pra ficar no site)
   const APP_URL = 'https://pedrosouza347.github.io/how-many-joints-you-roll/';
@@ -51,20 +52,20 @@ window.Cloud = (() => {
   function msg(error) {
     const m = (error && (error.message || error.error_description || String(error))) || 'Erro desconhecido';
     const map = [
-      [/invalid login credentials/i, 'Apelido ou senha errados.'],
-      [/user already registered|already been registered/i, 'Esse apelido já tem conta. Tente entrar.'],
-      [/database error saving new user/i, 'Não deu pra criar a conta. Confira a idade (18+) e o apelido.'],
-      [/password should be at least (\d+)/i, (x) => `A senha precisa ter pelo menos ${x[1]} caracteres.`],
-      [/rate limit|too many/i, 'Muitas tentativas agora. Espere um pouco e tente de novo.'],
-      [/unable to validate email|invalid.*email|email.*invalid/i, 'Apelido inválido.'],
-      [/failed to fetch|load failed|network/i, (x) => `Não conseguiu falar com o servidor do ranking. Confira a internet e tente de novo. (${m})`],
-      [/new password should be different/i, 'A nova senha precisa ser diferente da antiga.'],
+      [/invalid login credentials/i, T('Apelido ou senha errados.')],
+      [/user already registered|already been registered/i, T('Esse apelido já tem conta. Tente entrar.')],
+      [/database error saving new user/i, T('Não deu pra criar a conta. Confira a idade (18+) e o apelido.')],
+      [/password should be at least (\d+)/i, (x) => T('A senha precisa ter pelo menos {n} caracteres.', { n: x[1] })],
+      [/rate limit|too many/i, T('Muitas tentativas agora. Espere um pouco e tente de novo.')],
+      [/unable to validate email|invalid.*email|email.*invalid/i, T('Apelido inválido.')],
+      [/failed to fetch|load failed|network/i, (x) => T('Não conseguiu falar com o servidor do ranking. Confira a internet e tente de novo.') + ` (${m})`],
+      [/new password should be different/i, T('A nova senha precisa ser diferente da antiga.')],
     ];
     for (const [re, out] of map) { const x = m.match(re); if (x) return typeof out === 'function' ? out(x) : out; }
-    return m;
+    return T(m);
   }
 
-  const need = () => { if (!client()) throw new Error('Sem conexão com a internet.'); return sb; };
+  const need = () => { if (!client()) throw new Error(T('Sem conexão com a internet.')); return sb; };
 
   return {
     init, msg, APP_URL, nickEmail,
@@ -85,7 +86,7 @@ window.Cloud = (() => {
       });
       if (error) throw error;
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('User already registered');
-      if (!data.session) throw new Error('Conta criada, mas não deu pra entrar. Tente entrar com apelido e senha.');
+      if (!data.session) throw new Error(T('Conta criada, mas não deu pra entrar. Tente entrar com apelido e senha.'));
       return data;
     },
     async signIn(nickname, password) {
@@ -132,6 +133,37 @@ window.Cloud = (() => {
     async groupLeaderboard(id, period) {
       const { data, error } = await need().rpc('group_leaderboard', { gid: id, period });
       if (error) throw error; return data || [];
+    },
+    // ---------- desafios ----------
+    async groupChallenge(gid) {
+      const { data, error } = await need().rpc('group_challenge', { gid });
+      if (error) throw error; return (data && data[0]) || null;
+    },
+    async createChallenge(gid, kind, days) {
+      const { data, error } = await need().rpc('create_challenge', { gid, ckind: kind, cdays: days });
+      if (error) throw error; return data && data[0];
+    },
+    async challengeBoard(cid) {
+      const { data, error } = await need().rpc('challenge_board', { cid });
+      if (error) throw error; return data || [];
+    },
+    async cancelChallenge(cid) {
+      const { error } = await need().rpc('cancel_challenge', { cid });
+      if (error) throw error;
+    },
+    // ---------- lembrete diário (não precisa de conta) ----------
+    async pushPublicKey() {
+      const { data, error } = await need().rpc('push_public_key');
+      if (error) throw error; return data;
+    },
+    async pushSubscribe(sub, hour, tz, lang) {
+      const j = sub.toJSON();
+      const { error } = await need().rpc('push_subscribe', { ep: j.endpoint, key: j.keys.p256dh, sec: j.keys.auth, hr: hour, zone: tz, lng: lang });
+      if (error) throw error;
+    },
+    async pushUnsubscribe(endpoint) {
+      const { error } = await need().rpc('push_unsubscribe', { ep: endpoint });
+      if (error) throw error;
     },
     async myTotals() {
       if (!session) return null;

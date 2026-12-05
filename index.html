@@ -7,6 +7,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Quantos becks você já enrolou?</title>
+<meta name="description" content="Conte cada beck com 1 toque, veja quanto gastou, faça pausas e dispute o ranking com os amigos. Grátis, sem anúncios.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quantos Becks">
+<meta property="og:title" content="Quantos becks você já enrolou? 🌿">
+<meta property="og:description" content="Conte com 1 toque, veja quanto gastou e desafie seus amigos. Bora descobrir o seu número?">
+<meta property="og:url" content="https://pedrosouza347.github.io/how-many-joints-you-roll/">
+<meta property="og:image" content="https://pedrosouza347.github.io/how-many-joints-you-roll/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mascote Brisinha e o título Quantos becks você já enrolou?">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quantos becks você já enrolou? 🌿">
+<meta name="twitter:description" content="Conte com 1 toque, veja quanto gastou e desafie seus amigos.">
+<meta name="twitter:image" content="https://pedrosouza347.github.io/how-many-joints-you-roll/og.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -56,11 +71,19 @@
       <div class="bubble" id="bubble"></div>
     </div>
 
+    <div class="install-cta" id="installCta" hidden>
+      <div class="ic">📲</div>
+      <div class="tx"><b>Instale o app no celular</b><span id="installHow">Fica na tela inicial e abre em tela cheia, igual um app de loja.</span></div>
+      <button class="btn primary small" id="installBtn">Instalar</button>
+      <button class="x" id="installX" aria-label="Fechar">×</button>
+    </div>
+
     <div class="card">
       <div class="big-wrap">
         <div class="ring" id="ring"><button class="big" id="add" aria-label="Registrar um">+1<small>REGISTRAR</small></button></div>
         <div class="today-num">Hoje: <b id="today">0</b></div>
         <div class="break-chip" id="homeBreak" hidden></div>
+        <div class="streak-chip" id="homeStreak" hidden></div>
       </div>
       <div class="row" style="justify-content:center;margin-top:12px">
         <button class="btn small" id="undo">↩ Desfazer último</button>
@@ -114,6 +137,7 @@
       <div id="rankList"></div>
       <p class="muted">Contam só os +1 registrados na hora por quem tem conta. Máximo de 1 por minuto.</p>
     </div>
+    <div class="card chal" id="challenge" hidden></div>
     <div class="card" id="acct"></div>
     <div class="card" id="groups"></div>
   </section>
@@ -123,13 +147,14 @@
     <div class="card" id="breakCard"></div>
     <div class="card">
       <h2>💰 Meta de gastos do mês</h2>
-      <label for="goalInput">Limite por mês (R$)</label>
+      <label for="goalInput">Limite por mês</label>
       <input type="number" min="0" step="10" id="goalInput" placeholder="ex: 150" inputmode="numeric">
       <div id="goalInfo"></div>
     </div>
     <div class="card">
-      <h2>📸 Resumo da semana</h2>
-      <p class="muted" style="margin-top:0">Uma imagem no tamanho dos stories pra postar e chamar a galera.</p>
+      <h2>📸 Cartões pra postar</h2>
+      <p class="muted" style="margin-top:0">Imagens no tamanho dos stories pra postar e chamar a galera.</p>
+      <div class="seg" id="shareKinds"></div>
       <canvas id="shareCanvas" class="share-prev" width="1080" height="1920"></canvas>
       <label class="check"><input type="checkbox" id="shareMoney" checked><span>Mostrar o gasto na imagem</span></label>
       <div class="row"><button class="btn primary" id="shareBtn">📤 Compartilhar</button><button class="btn" id="shareDl">⬇ Baixar imagem</button></div>
@@ -172,6 +197,18 @@
       Licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>.</p>
     </div>
     <div class="card">
+      <h2>🌎 Idioma</h2>
+      <select id="cfgLang" aria-label="Idioma"></select>
+    </div>
+    <div class="card" id="remindCard">
+      <h2>🔔 Lembrete diário</h2>
+      <p class="muted" style="margin-top:0">Uma notificação por dia, no horário que você escolher, pra registrar e manter a sequência.</p>
+      <label class="switch"><input type="checkbox" id="remindOn"><span>Receber lembrete</span></label>
+      <label for="remindHour">Horário</label>
+      <select id="remindHour"></select>
+      <p class="form-note" id="remindNote" hidden></p>
+    </div>
+    <div class="card">
       <h2>Botão +1 na tela inicial</h2>
       <p class="muted" style="margin-top:0">Coloque um ícone <b>+1 Beck</b> no celular: tocou no ícone, registrou. Sem abrir menu nenhum.</p>
       <a class="btn primary" href="add/" style="display:inline-block;text-decoration:none">Configurar botão +1</a>
@@ -181,7 +218,8 @@
       <h2>Valores</h2>
       <div class="grid2">
         <div><label>Gramas por baseado</label><input type="number" step="0.05" min="0" id="cfgGrams"></div>
-        <div><label>Preço por grama (R$)</label><input type="number" step="0.5" min="0" id="cfgPrice"></div>
+        <div><label>Preço por grama</label><input type="number" step="0.5" min="0" id="cfgPrice"></div>
+        <div><label for="cfgCur">Moeda (símbolo)</label><input id="cfgCur" maxlength="4"></div>
       </div>
       <p class="muted">Usado só pra estimar gramas e gasto dos registros.</p>
     </div>
@@ -224,6 +262,9 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="i18n.js"></script>
+<script src="lang/en.js"></script>
+<script src="lang/es.js"></script>
 <script src="content.js"></script>
 <script src="tutorial.js"></script>
 <script src="radio.js"></script>
@@ -232,5 +273,6 @@
 <script src="app.js"></script>
 <script src="metas.js"></script>
 <script src="ranking.js"></script>
+<script src="grow.js"></script>
 </body>
 </html>

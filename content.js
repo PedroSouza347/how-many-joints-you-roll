@@ -1,5 +1,5 @@
 // Conteúdo do app: curiosidades, usos medicinais, quiz e tutorial.
-window.CONTENT = {
+window.CONTENT = I18N.content({
   facts: [
     { icon: '🧬', tag: '~12 mil anos atrás', text: 'Estudos genéticos (Science Advances, 2021) indicam que a cannabis foi domesticada no leste da Ásia, há cerca de 12 mil anos, quando a agricultura estava começando.' },
     { icon: '🔥', tag: '~2.500 anos atrás', text: 'A evidência mais antiga de maconha queimada pra uso psicoativo vem do cemitério de Jirzankal, nas montanhas Pamir (oeste da China): braseiros de madeira com resíduos ricos em THC.' },
@@ -76,4 +76,4 @@ window.CONTENT = {
     'Curte a brisa 🎶',
     'Respira fundo e relaxa 😌',
   ],
-};
+});

@@ -312,3 +312,24 @@ nav button { font-size: 10px; }
 .inline-form { display: flex; gap: 8px; margin-top: 6px; }
 .inline-form input { flex: 1; min-width: 0; }
 .inline-form .btn { flex: 0 0 auto; }
+
+/* ---------- instalar / sequência ---------- */
+.install-cta { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 14px; border-radius: var(--radius);
+  background: linear-gradient(135deg, #2bff8826, #ffd60a1f); border: 1px solid #2bff8866; position: relative; }
+.install-cta[hidden] { display: none; }
+.install-cta .ic { font-size: 28px; }
+.install-cta .tx { flex: 1; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.install-cta .tx b { display: block; color: var(--green); font-size: 14.5px; }
+.install-cta .x { position: absolute; top: 2px; right: 6px; background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 2px 6px; }
+.streak-chip { margin-top: 8px; text-align: center; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #ff8a0022; border: 1px solid #ff8a0066; color: #ffc27a; display: inline-block; align-self: center; }
+.streak-chip[hidden] { display: none; }
+
+/* ---------- desafios ---------- */
+.chal-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.chal-head .ic { font-size: 34px; }
+.chal-head b { display: block; color: var(--green); font-size: 15px; }
+.chal-head span { font-size: 12.5px; color: var(--muted); }
+.chal-end { padding: 10px 12px; border-radius: 14px; background: #ffd60a1a; border: 1px solid #ffd60a55; margin-bottom: 10px; line-height: 1.5; }
+.chal .board b small { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+.chal .seg { margin-bottom: 8px; }
+.check[hidden] { display: none; }
