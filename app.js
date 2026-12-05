@@ -334,6 +334,7 @@
     onRender: (f) => { renderHooks.push(f); try { f(); } catch (e) { console.error(e); } },
   };
   render();
+  { const v = new URLSearchParams(location.search).get('view'); if (v && document.getElementById('v-' + v)) showView(v); }
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
