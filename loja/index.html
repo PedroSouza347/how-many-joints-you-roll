@@ -70,14 +70,14 @@
 // Links do Mercado Livre. Para ganhar comissão, troque cada "url" pelo link de afiliado
 // gerado no painel de afiliados (meli.la/...). Sem "url", usa a busca normal.
 const ITENS = [
-  { ic: '🧻', t: 'Sedas', d: 'King size, slim, de papel de arroz ou celulose.', q: 'seda king size slim' },
-  { ic: '🎟️', t: 'Piteiras e filtros', d: 'Blocos de piteira de papel e filtros prontos.', q: 'piteira de papel bloco' },
-  { ic: '🌀', t: 'Dichavadores', d: 'De metal, acrílico ou madeira, com 2 a 4 partes.', q: 'dichavador metal 4 partes' },
-  { ic: '🍽️', t: 'Bandejas', d: 'Pra bolar sem sujeira e sem perder nada.', q: 'bandeja para bolar' },
-  { ic: '🧰', t: 'Kits completos', d: 'Seda, piteira, dichavador e bandeja num pacote só.', q: 'kit tabacaria seda piteira dichavador bandeja' },
-  { ic: '🌯', t: 'Bolador (rolling machine)', d: 'Pra quem ainda tá pegando o jeito.', q: 'bolador de cigarro rolling machine' },
-  { ic: '🫙', t: 'Potes herméticos', d: 'Guardam o cheiro e mantêm fresco.', q: 'pote hermetico vidro pequeno' },
-  { ic: '🔥', t: 'Isqueiros', d: 'Recarregáveis e com chama protegida contra vento.', q: 'isqueiro recarregavel' },
+  { ic: '🧻', t: 'Sedas', d: 'King size, slim, de papel de arroz ou celulose.', q: 'seda king size slim', url: 'https://meli.la/1f2Z34c' },
+  { ic: '🎟️', t: 'Piteiras e filtros', d: 'Blocos de piteira de papel e filtros prontos.', q: 'piteira de papel bloco', url: 'https://meli.la/1hqxjKg' },
+  { ic: '🌀', t: 'Dichavadores', d: 'De metal, acrílico ou madeira, com 2 a 4 partes.', q: 'dichavador metal 4 partes', url: 'https://meli.la/2NNawxz' },
+  { ic: '🍽️', t: 'Bandejas', d: 'Pra bolar sem sujeira e sem perder nada.', q: 'bandeja para bolar', url: 'https://meli.la/2tYEoPB' },
+  { ic: '🧰', t: 'Kits completos', d: 'Seda, piteira, dichavador e bandeja num pacote só.', q: 'kit tabacaria seda piteira dichavador bandeja', url: 'https://meli.la/1APACCb' },
+  { ic: '🌯', t: 'Bolador (rolling machine)', d: 'Pra quem ainda tá pegando o jeito.', q: 'bolador de cigarro rolling machine', url: 'https://meli.la/2iUdsvC' },
+  { ic: '🫙', t: 'Potes herméticos', d: 'Guardam o cheiro e mantêm fresco.', q: 'pote hermetico vidro pequeno', url: 'https://meli.la/21T5zFC' },
+  { ic: '🔥', t: 'Isqueiros', d: 'Recarregáveis e com chama protegida contra vento.', q: 'isqueiro recarregavel', url: 'https://meli.la/2Hk8BdZ' },
 ];
 const ml = (q) => 'https://lista.mercadolivre.com.br/' + encodeURIComponent(q.replace(/\s+/g, '-'));
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
