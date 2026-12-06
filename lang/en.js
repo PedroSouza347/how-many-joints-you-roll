@@ -439,7 +439,18 @@ I18N.add('en', {
   "Kits e acessórios": "Kits and accessories",
   "Sedas, piteiras, dichavadores e bandejas": "Papers, tips, grinders and trays",
   "Como conseguir cannabis medicinal": "How to get medical cannabis",
-  "Consulta, receita, Anvisa e associações": "Doctor visit, prescription and access"
+  "Consulta, receita, Anvisa e associações": "Doctor visit, prescription and access",
+  "{m} diz": "{m} says",
+  "Mandou bem! 💪": "Nice job! 💪",
+  "Cafeteiras e acessórios": "Coffee makers and accessories",
+  "Moedores, prensas, cafés especiais e descafeinado": "Grinders, presses, specialty coffee and decaf",
+  "Pra beber com moderação": "Drink in moderation",
+  "Bafômetro, dosadores, cerveja sem álcool e drinks sem álcool": "Breathalyzers, jiggers, alcohol-free beer and mocktails",
+  "{m}, toque para outra curiosidade": "{m}, tap for another fun fact",
+  "🩺 Saúde": "🩺 Health",
+  "📉 Diminuir": "📉 Cut back",
+  "Efeitos na saúde": "Health effects",
+  "⚠️ Fique de olho": "⚠️ Watch out"
 }, {
   facts: [
     { icon: '🧬', tag: '~12,000 years ago', text: 'Genetic studies (Science Advances, 2021) suggest cannabis was domesticated in East Asia about 12,000 years ago, when farming was just beginning.' },

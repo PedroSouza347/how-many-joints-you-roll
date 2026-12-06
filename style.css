@@ -351,3 +351,23 @@ body.trk-other .other-only { display: block; }
 
 /* loja: escondida no app da Play Store e fora do português */
 body.no-shop .shop-link { display: none; }
+
+/* temas dos outros contadores: cada um com suas cores */
+body[class*="theme-"] .mascot .rasta { display: none; }
+body.theme-cafe { --green: #f0b060; --yellow: #ffd9a0; --cyan: #e8c39e; --pink: #d98c5f; --purple: #8a5a2b; --red: #c2410c; --orange: #f59e0b; --muted: #d8c2ad;
+  background: radial-gradient(900px 500px at 0% -10%, #8a5a2b66, transparent 60%), radial-gradient(800px 500px at 110% 15%, #d98c5f33, transparent 60%),
+    radial-gradient(900px 600px at 50% 115%, #f0b06033, transparent 60%), linear-gradient(170deg, #2b1408, #1f140f 55%, #3b2412); background-attachment: fixed; }
+body.theme-cigarro { --green: #5eead4; --yellow: #e2e8f0; --cyan: #7dd3fc; --pink: #94a3b8; --purple: #64748b; --red: #f87171; --orange: #fbbf24; --muted: #b6c2d1;
+  background: radial-gradient(900px 500px at 0% -10%, #47556966, transparent 60%), radial-gradient(800px 500px at 110% 15%, #5eead422, transparent 60%),
+    radial-gradient(900px 600px at 50% 115%, #0f766e44, transparent 60%), linear-gradient(170deg, #0f172a, #111827 55%, #0b2a2a); background-attachment: fixed; }
+body.theme-vape { --green: #22d3ee; --yellow: #f0abfc; --cyan: #67e8f9; --pink: #e879f9; --purple: #a855f7; --red: #fb7185; --orange: #c084fc; --muted: #d4c2ec;
+  background: radial-gradient(900px 500px at 0% -10%, #a855f766, transparent 60%), radial-gradient(800px 500px at 110% 15%, #e879f944, transparent 60%),
+    radial-gradient(900px 600px at 50% 115%, #22d3ee44, transparent 60%), linear-gradient(170deg, #1e0636, #120b3a 55%, #06303a); background-attachment: fixed; }
+body.theme-bebida { --green: #fbbf24; --yellow: #fde68a; --cyan: #fcd34d; --pink: #fb923c; --purple: #b45309; --red: #ef4444; --orange: #f97316; --muted: #e3cfa8;
+  background: radial-gradient(900px 500px at 0% -10%, #b4530966, transparent 60%), radial-gradient(800px 500px at 110% 15%, #fb923c33, transparent 60%),
+    radial-gradient(900px 600px at 50% 115%, #fbbf2433, transparent 60%), linear-gradient(170deg, #2a1505, #1c1409 55%, #3a2a06); background-attachment: fixed; }
+body.theme-geral { --green: #a5b4fc; --yellow: #fde047; --cyan: #93c5fd; --pink: #c4b5fd; --purple: #6366f1; --red: #f87171; --orange: #fbbf24; --muted: #c7c9ef;
+  background: radial-gradient(900px 500px at 0% -10%, #6366f166, transparent 60%), radial-gradient(800px 500px at 110% 15%, #c4b5fd33, transparent 60%),
+    radial-gradient(900px 600px at 50% 115%, #3b82f633, transparent 60%), linear-gradient(170deg, #111038, #0e1530 55%, #172554); background-attachment: fixed; }
+body[class*="theme-"] .hero { background: linear-gradient(135deg, color-mix(in srgb, var(--pink) 18%, transparent), color-mix(in srgb, var(--purple) 22%, transparent) 50%, color-mix(in srgb, var(--cyan) 14%, transparent)); }
+.top h1 span:empty { display: none; }

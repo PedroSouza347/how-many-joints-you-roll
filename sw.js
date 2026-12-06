@@ -1,5 +1,5 @@
-const CACHE = 'quantos-becks-v14';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'radio.js', 'content.js', 'cloud.js', 'vendor/supabase.js', 'ranking.js', 'tutorial.js', 'metas.js', 'grow.js', 'i18n.js', 'lang/en.js', 'lang/es.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-add-192.png', 'add/', 'add/manifest.json'];
+const CACHE = 'quantos-becks-v15';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'radio.js', 'content.js', 'cloud.js', 'vendor/supabase.js', 'ranking.js', 'tutorial.js', 'metas.js', 'grow.js', 'i18n.js', 'lang/en.js', 'lang/es.js', 'temas/temas.js', 'temas/pt.js', 'temas/en.js', 'temas/es.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-add-192.png', 'add/', 'add/manifest.json'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

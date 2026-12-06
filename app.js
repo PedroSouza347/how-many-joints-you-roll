@@ -10,7 +10,7 @@
   try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('twa', '1'); } catch {}
   let twa = false; try { twa = sessionStorage.getItem('twa') === '1'; } catch {}
   if (twa || I18N.lang !== 'pt') document.body.classList.add('no-shop');
-  const C = window.CONTENT;
+  let C = window.CONTENT, theme = null;   // theme: tema do contador ativo (null = beck)
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -85,6 +85,7 @@
     chips.innerHTML = ids.map((id) => { const i = trkInfo(id); return `<button data-trk="${id}" class="${id === info.id ? 'on' : ''}">${esc(i.e)} ${esc(i.n)}</button>`; }).join('');
     chips.querySelectorAll('button').forEach((b) => b.onclick = () => switchTrk(b.dataset.trk));
     $('trkTag').textContent = ids.length > 1 ? `· ${info.e} ${info.n}` : '';
+    applyTheme(info);
     $('cfgGrams').value = state.cfg.grams; $('cfgPrice').value = state.cfg.price; $('cfgUnit').value = state.cfg.price;
     $('trkList').innerHTML = [...Object.keys(PRESETS), ...Object.keys(state.trk.custom)].map((id) => {
       const i = trkInfo(id), has = state.trk.data[id] && (state.trk.data[id].entries || []).length;
@@ -123,6 +124,8 @@
         <path d="M0 -4 L0 ${-L + 6}" stroke="#0a7a40" stroke-width="1.2" opacity=".6"/></g>`;
     }).join('') + '<path d="M100 88 L100 100" stroke="#0a7a40" stroke-width="4" stroke-linecap="round"/>';
   })();
+  const LEAF = $('leaf').innerHTML, HEAD0 = [...document.querySelectorAll('#gh stop')].map((x) => x.getAttribute('stop-color')).concat($('mHead').getAttribute('stroke'));
+  const mascotName = () => theme ? theme.mascot : 'Brisinha';
 
   let factIdx = Math.floor(Math.random() * C.facts.length);
   function say(html) {
@@ -141,14 +144,13 @@
   $('mascot').onclick = () => { jump(); sayFact(); restartFacts(); };
   let factTimer;
   const restartFacts = () => { clearInterval(factTimer); factTimer = setInterval(sayFact, 14000); };
-  sayFact(); restartFacts();
 
   // ---------- registro ----------
   function add(ts = Date.now()) {
     state.entries.push(ts); save(); render();
     if (navigator.vibrate) navigator.vibrate(30);
     const r = $('ring'); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit');
-    jump(); say(`<b>${T('Brisinha diz')}</b>${esc(pick(C.phrases))}`); restartFacts();
+    jump(); say(`<b>${theme ? T('{m} diz', { m: theme.mascot }) : T('Brisinha diz')}</b>${esc(pick(C.phrases))}`); restartFacts();
   }
   $('add').onclick = async () => {
     if (window.Metas && !Metas.okToAdd()) return;
@@ -239,7 +241,7 @@
     s.slice(0, 300).forEach((t) => {
       const day = new Date(t).toLocaleDateString(L, { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
       if (day !== cur) { if (cur) html += '</ul>'; html += `<div class="day-h">${day}</div><ul class="list">`; cur = day; }
-      html += `<li><span>🌿 ${fmtTime(t)}</span><button class="btn small danger" data-t="${t}">${T('apagar')}</button></li>`;
+      html += `<li><span>${esc(trkInfo().e)} ${fmtTime(t)}</span><button class="btn small danger" data-t="${t}">${T('apagar')}</button></li>`;
     });
     html += '</ul>';
     if (s.length > 300) html += `<p class="muted">${T('Mostrando os 300 mais recentes de {n}.', { n: s.length })}</p>`;
@@ -252,13 +254,15 @@
   }
 
   // ---------- aprender ----------
+  const levelName = { forte: T('evidência forte'), moderada: T('evidência moderada'), estudo: T('em estudo') };
+  function renderLearn() {
   $('factsList').innerHTML = C.facts.map((f) => `
     <div class="fact"><div class="ic">${f.icon}</div><div><div class="tag">${esc(f.tag)}</div><p>${esc(f.text)}</p></div></div>`).join('');
-  const levelName = { forte: T('evidência forte'), moderada: T('evidência moderada'), estudo: T('em estudo') };
   $('medList').innerHTML = C.medical.map((m) => `
     <div class="fact"><div class="ic">${m.icon}</div><div><h3>${esc(m.title)}<span class="badge ${m.level}">${levelName[m.level]}</span></h3><p>${esc(m.text)}</p></div></div>`).join('');
   $('careList').innerHTML = C.care.map((c) => `<li>${esc(c)}</li>`).join('');
   $('tips').innerHTML = C.tips.map((t) => `<li>${esc(t)}</li>`).join('');
+  }
 
   document.querySelectorAll('#learnTabs button').forEach((b) => b.onclick = () => {
     document.querySelectorAll('#learnTabs button').forEach((x) => x.classList.toggle('on', x === b));
@@ -275,9 +279,10 @@
   function renderQuiz() {
     const box = $('quiz');
     if (qz.i >= qz.order.length) {
-      const total = qz.order.length, best = Math.max(state.quizBest || 0, qz.score);
-      state.quizBest = best; save();
-      const msg = qz.score === total ? T('Mestre da erva! 🏆') : qz.score >= total * 0.6 ? T('Mandou bem! 🌿') : T('Bora estudar a linha do tempo 📜');
+      const qk = theme ? 'qb_' + theme.id : null, total = qz.order.length, best = Math.max((qk ? state.flags[qk] : state.quizBest) || 0, qz.score);
+      if (qk) state.flags[qk] = best; else state.quizBest = best;
+      save();
+      const msg = qz.score === total ? (theme ? theme.master : T('Mestre da erva! 🏆')) : qz.score >= total * 0.6 ? (theme ? T('Mandou bem! 💪') : T('Mandou bem! 🌿')) : T('Bora estudar a linha do tempo 📜');
       box.innerHTML = `<div class="final"><h2>${T('Resultado')}</h2><div class="score">${qz.score}/${total}</div>
         <p>${msg}</p><p class="muted">${T('Seu recorde: {b}/{t}', { b: best, t: total })}</p>
         <button class="btn primary" id="qAgain">${T('Jogar de novo')}</button></div>`;
@@ -302,15 +307,14 @@
       if (navigator.vibrate) navigator.vibrate(ok ? 30 : [40, 60, 40]);
     });
   }
-  startQuiz();
 
   // tutorial animado
   let tutI = 0, tutAuto = null;
   const TUT_MS = 6000;
-  function tutDone() { if (!state.flags.tutDone) { state.flags.tutDone = true; save(); window.Metas && Metas.check(); } }
+  function tutDone() { if (!theme && !state.flags.tutDone) { state.flags.tutDone = true; save(); window.Metas && Metas.check(); } }
   function stopAuto() { clearTimeout(tutAuto); tutAuto = null; }
   function renderTut() {
-    const s = C.steps[tutI], n = C.steps.length, scene = (window.TUT_SCENES || [])[tutI];
+    const s = C.steps[tutI], n = C.steps.length, scene = theme ? null : (window.TUT_SCENES || [])[tutI];
     if (tutI === n - 1) tutDone();
     $('tut').innerHTML = `
       <div class="num">${T('Passo {i} de {n}', { i: tutI + 1, n })}</div>
@@ -323,7 +327,7 @@
         <button class="btn ${tutAuto ? '' : 'primary'}" id="tPlay">${tutAuto ? T('⏸ Pausar') : T('▶ Assistir')}</button>
         <button class="btn primary" id="tNext">${tutI < n - 1 ? T('Próximo →') : T('Recomeçar ↺')}</button>
       </div>
-      <a class="btn small vids" href="https://www.youtube.com/results?search_query=${encodeURIComponent(T('como bolar um baseado passo a passo'))}" target="_blank" rel="noopener">${T('🎬 Ver vídeos no YouTube')}</a>`;
+      <a class="btn small vids" href="https://www.youtube.com/results?search_query=${encodeURIComponent(theme ? theme.yt : T('como bolar um baseado passo a passo'))}" target="_blank" rel="noopener">${T('🎬 Ver vídeos no YouTube')}</a>`;
     $('tPrev').onclick = () => { stopAuto(); if (tutI > 0) { tutI--; renderTut(); } };
     $('tNext').onclick = () => { stopAuto(); tutI = tutI < n - 1 ? tutI + 1 : 0; renderTut(); };
     $('tPlay').onclick = () => {
@@ -337,7 +341,53 @@
       tutAuto = setTimeout(() => { if (tutI < n - 1) { tutI++; renderTut(); } else { stopAuto(); renderTut(); } }, TUT_MS);
     }
   }
-  renderTut();
+
+  // ---------- tema do contador ativo ----------
+  // Beck usa o conteúdo original; os outros contadores têm cores, mascote e textos próprios (temas/).
+  const SHOP = {
+    beck: ['loja/', '🛒', T('Kits e acessórios'), T('Sedas, piteiras, dichavadores e bandejas')],
+    cafe: ['loja/?tema=cafe', '☕', T('Cafeteiras e acessórios'), T('Moedores, prensas, cafés especiais e descafeinado')],
+    bebida: ['loja/?tema=bebida', '🍹', T('Pra beber com moderação'), T('Bafômetro, dosadores, cerveja sem álcool e drinks sem álcool')],
+  };
+  let themeKey = '';
+  function applyTheme(info) {
+    const id = info.beck ? 'beck' : window.TEMAS && TEMAS.ids.includes(info.id) ? info.id : 'geral';
+    const key = id + '|' + info.e + '|' + info.n;
+    if (key === themeKey) return;
+    themeKey = key;
+    theme = id === 'beck' ? null : TEMAS.get(id);
+    C = theme || window.CONTENT;
+    document.body.className = document.body.className.replace(/\btheme-\S+/g, '').trim();
+    if (theme) document.body.classList.add('theme-' + id);
+    // mascote
+    const head = theme ? theme.head : HEAD0;
+    document.querySelectorAll('#gh stop').forEach((x, i) => x.setAttribute('stop-color', head[i]));
+    $('mHead').setAttribute('stroke', head[3]);
+    $('leaf').innerHTML = theme ? theme.top : LEAF;
+    $('mascot').setAttribute('aria-label', theme ? T('{m}, toque para outra curiosidade', { m: theme.mascot }) : T('Brisinha, toque para outra curiosidade'));
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = theme ? theme.theme : '#1d0740';
+    // título
+    let [t1, t2] = theme ? theme.title : [T('Quantos becks'), T('você já enrolou?')];
+    if (id === 'geral') t2 = `${info.e} ${info.n}`;
+    $('appTitle').innerHTML = `${esc(t1)} <span>${esc(t2)}</span>`;
+    document.title = theme ? `${t1} ${t2}`.trim() : T('Quantos becks você já enrolou?');
+    // aprender
+    $('tabMed').textContent = theme ? T('🩺 Saúde') : T('💊 Medicinal');
+    $('tabRoll').textContent = theme ? T('📉 Diminuir') : T('🌀 Como bolar');
+    $('hFacts').textContent = T('Linha do tempo');
+    $('hMed').textContent = theme ? T('Efeitos na saúde') : T('Usos medicinais');
+    $('hCare').textContent = theme ? T('⚠️ Fique de olho') : T('⚠️ Use com consciência');
+    renderLearn(); startQuiz();
+    tutI = 0; stopAuto(); renderTut();
+    // loja: só beck, café e bebida
+    const sh = SHOP[id], a = $('shopLink');
+    a.style.display = sh ? '' : 'none';
+    if (sh) { a.href = sh[0]; a.innerHTML = `${sh[1]} <span><b>${esc(sh[2])}</b>${esc(sh[3])}</span> →`; }
+    // curiosidades do mascote
+    factIdx = Math.floor(Math.random() * C.facts.length);
+    sayFact(); restartFacts();
+    window.Metas && Metas.themeChanged && Metas.themeChanged();
+  }
 
   // ---------- rádio ----------
   const R = window.Radio;
@@ -416,6 +466,7 @@
   }
   window.App = {
     get state() { return state; }, save, toast, render, esc, fmtNum, fmtMoney, sorted, startOfDay, DAY, trkInfo,
+    theme: () => theme, mascotName,
     isBeck: () => state.trk.active === 'beck',
     onRender: (f) => { renderHooks.push(f); try { f(); } catch (e) { console.error(e); } },
   };

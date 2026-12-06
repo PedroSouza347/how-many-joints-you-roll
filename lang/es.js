@@ -439,7 +439,18 @@ I18N.add('es', {
   "Kits e acessórios": "Kits y accesorios",
   "Sedas, piteiras, dichavadores e bandejas": "Papeles, boquillas, picadores y bandejas",
   "Como conseguir cannabis medicinal": "Cómo conseguir cannabis medicinal",
-  "Consulta, receita, Anvisa e associações": "Consulta, receta y acceso"
+  "Consulta, receita, Anvisa e associações": "Consulta, receta y acceso",
+  "{m} diz": "{m} dice",
+  "Mandou bem! 💪": "¡Bien hecho! 💪",
+  "Cafeteiras e acessórios": "Cafeteras y accesorios",
+  "Moedores, prensas, cafés especiais e descafeinado": "Molinillos, prensas, cafés de especialidad y descafeinado",
+  "Pra beber com moderação": "Para beber con moderación",
+  "Bafômetro, dosadores, cerveja sem álcool e drinks sem álcool": "Alcoholímetros, medidores, cerveza sin alcohol y cócteles sin alcohol",
+  "{m}, toque para outra curiosidade": "{m}, toca para otro dato curioso",
+  "🩺 Saúde": "🩺 Salud",
+  "📉 Diminuir": "📉 Reducir",
+  "Efeitos na saúde": "Efectos en la salud",
+  "⚠️ Fique de olho": "⚠️ Ojo con esto"
 }, {
   facts: [
     { icon: '🧬', tag: 'Hace ~12 mil años', text: 'Estudios genéticos (Science Advances, 2021) indican que el cannabis fue domesticado en el este de Asia hace unos 12 mil años, cuando la agricultura estaba empezando.' },

@@ -31,7 +31,7 @@
 <body>
 <div class="rasta-bar"></div>
 <main>
-  <header class="top"><h1>Quantos becks <span>você já enrolou?</span></h1></header>
+  <header class="top"><h1 id="appTitle">Quantos becks <span>você já enrolou?</span></h1></header>
 
   <!-- INÍCIO -->
   <section class="view active" id="v-home">
@@ -48,10 +48,12 @@
           </defs>
           <ellipse class="shadow" cx="100" cy="214" rx="46" ry="6" fill="#000"/>
           <g class="leaf" id="leaf"></g>
-          <circle cx="100" cy="140" r="58" fill="url(#gh)" stroke="#0a6e3c" stroke-width="3"/>
+          <circle id="mHead" cx="100" cy="140" r="58" fill="url(#gh)" stroke="#0a6e3c" stroke-width="3"/>
+          <g class="rasta">
           <path d="M64 184 Q100 203 136 184" stroke="#ff3d5a" stroke-width="5" fill="none" stroke-linecap="round"/>
           <path d="M67 190 Q100 208 133 190" stroke="#ffd60a" stroke-width="5" fill="none" stroke-linecap="round"/>
           <path d="M72 196 Q100 212 128 196" stroke="#2bff88" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </g>
           <path d="M44 138 A56 56 0 0 1 156 138" stroke="#ff3d5a" stroke-width="8" fill="none" stroke-linecap="round"/>
           <rect x="33" y="121" width="19" height="38" rx="9" fill="#ff3d5a" stroke="#a3122c" stroke-width="2"/>
           <rect x="148" y="121" width="19" height="38" rx="9" fill="#ff3d5a" stroke="#a3122c" stroke-width="2"/>
@@ -91,7 +93,7 @@
         <button class="btn small" id="addPast">🕓 Registrar em outro horário</button>
       </div>
       <a class="quick" href="add/">⚡ <span><b>Botão +1 na tela inicial</b>Um toque no ícone do celular e já registra</span> →</a>
-      <a class="quick shop-link" href="loja/">🛒 <span><b>Kits e acessórios</b>Sedas, piteiras, dichavadores e bandejas</span> →</a>
+      <a class="quick shop-link" id="shopLink" href="loja/">🛒 <span><b>Kits e acessórios</b>Sedas, piteiras, dichavadores e bandejas</span> →</a>
     </div>
 
     <div class="card">
@@ -172,15 +174,15 @@
     <p class="notice">Conteúdo informativo para maiores de 18 anos. Respeite as leis do seu país.</p>
     <div class="seg" id="learnTabs">
       <button class="btn small on" data-l="facts">📜 Curiosidades</button>
-      <button class="btn small" data-l="med">💊 Medicinal</button>
+      <button class="btn small" data-l="med" id="tabMed">💊 Medicinal</button>
       <button class="btn small" data-l="quiz">🧠 Quiz</button>
-      <button class="btn small" data-l="roll">🌀 Como bolar</button>
+      <button class="btn small" data-l="roll" id="tabRoll">🌀 Como bolar</button>
     </div>
-    <div class="card l-pane" id="l-facts"><h2>Linha do tempo</h2><div id="factsList"></div></div>
+    <div class="card l-pane" id="l-facts"><h2 id="hFacts">Linha do tempo</h2><div id="factsList"></div></div>
     <div class="card l-pane" id="l-med" hidden>
-      <h2>Usos medicinais</h2><div id="medList"></div>
-      <div class="care"><b>⚠️ Use com consciência</b><ul id="careList"></ul></div>
-      <a class="quick shop-link" href="loja/#medicinal">🩺 <span><b>Como conseguir cannabis medicinal</b>Consulta, receita, Anvisa e associações</span> →</a>
+      <h2 id="hMed">Usos medicinais</h2><div id="medList"></div>
+      <div class="care"><b id="hCare">⚠️ Use com consciência</b><ul id="careList"></ul></div>
+      <a class="quick shop-link beck-only" href="loja/#medicinal">🩺 <span><b>Como conseguir cannabis medicinal</b>Consulta, receita, Anvisa e associações</span> →</a>
     </div>
     <div class="card l-pane" id="l-quiz" hidden><div id="quiz"></div></div>
     <div class="l-pane" id="l-roll" hidden>
@@ -280,6 +282,10 @@
 <script src="lang/en.js"></script>
 <script src="lang/es.js"></script>
 <script src="content.js"></script>
+<script src="temas/temas.js"></script>
+<script src="temas/pt.js"></script>
+<script src="temas/en.js"></script>
+<script src="temas/es.js"></script>
 <script src="tutorial.js"></script>
 <script src="radio.js"></script>
 <script src="vendor/supabase.js"></script>

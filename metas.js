@@ -223,9 +223,11 @@ window.Metas = (() => {
   }
   function frame(x) {
     const g = x.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#2a0a5e'); g.addColorStop(0.55, '#4b0f7a'); g.addColorStop(1, '#0d5a35');
+    const th = A.theme(), fc = th ? th.frame : ['#2a0a5e', '#4b0f7a', '#0d5a35'];
+    g.addColorStop(0, fc[0]); g.addColorStop(0.55, fc[1]); g.addColorStop(1, fc[2]);
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    ['#ff3d5a', '#ffd60a', '#2bd87a'].forEach((c, i) => { x.fillStyle = c; x.fillRect(0, i * 16, W, 16); });
+    const cs = getComputedStyle(document.body), cv = (v) => cs.getPropertyValue(v).trim();
+    (th ? [cv('--red'), cv('--yellow'), cv('--green')] : ['#ff3d5a', '#ffd60a', '#2bd87a']).forEach((c, i) => { x.fillStyle = c; x.fillRect(0, i * 16, W, 16); });
     x.textAlign = 'center';
   }
   function footer(x) {
@@ -249,7 +251,9 @@ window.Metas = (() => {
   async function drawWeek(x) {
     const showMoney = !$('shareMoney') || $('shareMoney').checked;
     const d0 = A.startOfDay(Date.now()), from = d0 - 6 * DAY, week = countIn(from, d0 + DAY);
-    header(x, T('Quantos becks'), T('você já enrolou?'));
+    const th = A.theme(), tt = th ? th.title.slice() : [T('Quantos becks'), T('você já enrolou?')];
+    if (th && th.id === 'geral') tt[1] = `${trk().e} ${trk().n}`;
+    header(x, tt[0], tt[1]);
     const img = await mascotImage();
     if (img) x.drawImage(img, W / 2 - 180, 280, 360, 396);
     fit(x, String(week), W / 2, 930, 900, 250, 900);
@@ -392,5 +396,7 @@ window.Metas = (() => {
   if (window.Cloud) Cloud.onChange(() => check());
   A.onRender(renderAll);
 
-  return { okToAdd, award, check, fmtDays };
+  // o mascote e as cores mudam com o tema do contador: refaz a imagem e o cartão
+  function themeChanged() { mascotPromise = null; const cv = $('shareCanvas'); if (cv) drawShare(cv); }
+  return { okToAdd, award, check, fmtDays, themeChanged };
 })();

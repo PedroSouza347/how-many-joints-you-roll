@@ -39,10 +39,10 @@
 <div class="rasta-bar"></div>
 <main>
   <a class="back" href="../">← Voltar pro app</a>
-  <header class="top"><h1>Kits e acessórios <span>e cannabis medicinal</span></h1></header>
+  <header class="top"><h1 id="tt">Kits e acessórios <span>e cannabis medicinal</span></h1></header>
 
   <div class="card">
-    <h2>🛒 Monte seu kit</h2>
+    <h2 id="kitH">🛒 Monte seu kit</h2>
     <p class="muted" style="margin-top:0">Toque numa categoria pra ver as opções no Mercado Livre.</p>
     <div class="shop" id="shop"></div>
     <p class="note" id="aff">Os links levam ao Mercado Livre. Este app não vende nada e não tem relação com os vendedores: confira a reputação do vendedor antes de comprar.</p>
@@ -64,12 +64,33 @@
     <p class="note">Conteúdo informativo, não é orientação médica. Não temos relação com os serviços citados. Converse com um médico antes de começar qualquer tratamento.</p>
   </div>
 
-  <p class="muted" style="text-align:center">Só para maiores de 18 anos. Respeite as leis do seu país.</p>
+  <p class="muted" style="text-align:center" id="foot">Só para maiores de 18 anos. Respeite as leis do seu país.</p>
 </main>
 <script>
 // Links do Mercado Livre. Para ganhar comissão, troque cada "url" pelo link de afiliado
 // gerado no painel de afiliados (meli.la/...). Sem "url", usa a busca normal.
-const ITENS = [
+const TEMA = new URLSearchParams(location.search).get('tema');
+const ITENS_CAFE = [
+  { ic: '🫖', t: 'Cafeteira italiana', d: 'Moka de alumínio ou inox, faz café forte no fogão.', q: 'cafeteira italiana moka', url: 'https://meli.la/2HxGSxT' },
+  { ic: '⚙️', t: 'Moedor manual', d: 'Moa na hora: o café fica muito mais gostoso.', q: 'moedor de cafe manual', url: 'https://meli.la/2F4x5ZU' },
+  { ic: '🧋', t: 'Prensa francesa', d: 'Café encorpado sem filtro de papel.', q: 'prensa francesa cafe', url: 'https://meli.la/1ber5BR' },
+  { ic: '🫘', t: 'Café especial em grãos', d: 'Menos xícaras, mais sabor em cada uma.', q: 'cafe especial em graos', url: 'https://meli.la/162jbNA' },
+  { ic: '🔻', t: 'Coador V60', d: 'Filtrado na mão, com controle de cada etapa.', q: 'coador v60', url: 'https://meli.la/1DWqfQ5' },
+  { ic: '☕', t: 'Xícaras pequenas', d: 'Xícara menor ajuda a tomar menos sem perceber.', q: 'xicara de cafe pequena', url: 'https://meli.la/2qnBpaL' },
+  { ic: '🌙', t: 'Café descafeinado', d: 'Pro café da tarde sem atrapalhar o sono.', q: 'cafe descafeinado', url: 'https://meli.la/14WFGFF' },
+  { ic: '🌿', t: 'Chás de ervas', d: 'Camomila, hortelã e erva-cidreira: sem cafeína.', q: 'cha de ervas sem cafeina', url: 'https://meli.la/1uz7Xir' },
+];
+const ITENS_BEBIDA = [
+  { ic: '🌬️', t: 'Bafômetro', d: 'Pra saber antes de decidir se pode dirigir (na dúvida, não dirija).', q: 'bafometro digital', url: 'https://meli.la/16u8ghd' },
+  { ic: '🥃', t: 'Dosador (jigger)', d: 'Mede cada dose: ajuda a contar direito.', q: 'dosador jigger', url: 'https://meli.la/22sHbTp' },
+  { ic: '💧', t: 'Garrafa de água', d: 'Um copo de água entre uma dose e outra.', q: 'garrafa de agua termica', url: 'https://meli.la/1ta6Jvt' },
+  { ic: '🍺', t: 'Cerveja sem álcool', d: 'O gosto da cerveja sem o álcool.', q: 'cerveja sem alcool', url: 'https://meli.la/2zxxqK1' },
+  { ic: '🍸', t: 'Coqueteleira', d: 'Pra fazer drinks sem álcool caprichados.', q: 'coqueteleira', url: 'https://meli.la/2KvbdXh' },
+  { ic: '🍹', t: 'Xaropes pra drinks', d: 'Mocktails: drinks sem álcool com cara de drink.', q: 'xarope para drinks', url: 'https://meli.la/1eYa2fy' },
+  { ic: '🥂', t: 'Copos menores', d: 'Copo pequeno, menos bebida por rodada.', q: 'copo de dose pequeno', url: 'https://meli.la/2DPUhe9' },
+  { ic: '📖', t: 'Livro de drinks sem álcool', d: 'Receitas de mocktails pra festa.', q: 'livro drinks sem alcool', url: 'https://meli.la/19qZD1V' },
+];
+const ITENS_BECK = [
   { ic: '🧻', t: 'Sedas', d: 'King size, slim, de papel de arroz ou celulose.', q: 'seda king size slim', url: 'https://meli.la/1f2Z34c' },
   { ic: '🎟️', t: 'Piteiras e filtros', d: 'Blocos de piteira de papel e filtros prontos.', q: 'piteira de papel bloco', url: 'https://meli.la/1hqxjKg' },
   { ic: '🌀', t: 'Dichavadores', d: 'De metal, acrílico ou madeira, com 2 a 4 partes.', q: 'dichavador metal 4 partes', url: 'https://meli.la/2NNawxz' },
@@ -79,6 +100,17 @@ const ITENS = [
   { ic: '🫙', t: 'Potes herméticos', d: 'Guardam o cheiro e mantêm fresco.', q: 'pote hermetico vidro pequeno', url: 'https://meli.la/21T5zFC' },
   { ic: '🔥', t: 'Isqueiros', d: 'Recarregáveis e com chama protegida contra vento.', q: 'isqueiro recarregavel', url: 'https://meli.la/2Hk8BdZ' },
 ];
+const ITENS = TEMA === 'cafe' ? ITENS_CAFE : TEMA === 'bebida' ? ITENS_BEBIDA : ITENS_BECK;
+if (TEMA === 'cafe' || TEMA === 'bebida') {
+  const cafe = TEMA === 'cafe';
+  document.body.classList.add('theme-' + TEMA);
+  document.getElementById('medicinal').remove();
+  document.getElementById('tt').innerHTML = cafe ? 'Café <span>com menos cafeína e mais sabor</span>' : 'Beber <span>com moderação</span>';
+  document.title = (cafe ? 'Café com menos cafeína' : 'Beber com moderação') + ' · Quantos becks você já enrolou?';
+  document.getElementById('kitH').textContent = cafe ? '☕ Pra tomar café melhor (e menos)' : '🍹 Pra beber menos e melhor';
+  document.getElementById('foot').textContent = cafe ? 'Se tiver dúvida sobre cafeína e saúde, converse com um médico.' : 'Venda de bebida alcoólica só para maiores de 18 anos. Se beber, não dirija.';
+  document.querySelector('meta[name="theme-color"]').content = cafe ? '#2b1408' : '#2a1505';
+}
 const ml = (q) => 'https://lista.mercadolivre.com.br/' + encodeURIComponent(q.replace(/\s+/g, '-'));
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 document.getElementById('shop').innerHTML = ITENS.map((i) =>
